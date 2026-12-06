@@ -6187,7 +6187,7 @@ checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
 
 [[package]]
 name = "patronusphoto"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "arboard",
  "async-io",
@@ -6242,7 +6242,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-algo"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft",
  "craft-metadata",
@@ -6259,7 +6259,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-automation"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "base64 0.23.1",
  "cap-std",
@@ -6291,7 +6291,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-cli"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "clap",
  "clap_complete",
@@ -6318,7 +6318,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-color"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft-cms",
  "serde",
@@ -6326,7 +6326,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-compose"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft-cms",
  "criterion",
@@ -6342,7 +6342,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-doc"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft-tracked",
  "craft-ui-macros",
@@ -6355,7 +6355,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-engine"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -6402,7 +6402,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-format"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "blake3",
  "craft-image-codecs",
@@ -6428,14 +6428,14 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-geom"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "patronusphoto-gpu"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "bytemuck",
  "craft-cms",
@@ -6456,7 +6456,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-io"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "blake3",
  "craft",
@@ -6503,14 +6503,14 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-ipp"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft-ipp",
 ]
 
 [[package]]
 name = "patronusphoto-oil-round-proof"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "patronusphoto-algo",
  "rayon",
@@ -6518,14 +6518,14 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-ops"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "patronusphoto-doc",
 ]
 
 [[package]]
 name = "patronusphoto-paint"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "base64 0.23.1",
  "craft-cms",
@@ -6540,7 +6540,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-plugins"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "patronusphoto-color",
  "patronusphoto-geom",
@@ -6556,7 +6556,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-raster"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "crc32fast",
  "lz4_flex",
@@ -6572,7 +6572,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-raw"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft-image-codecs",
  "craft-raw",
@@ -6586,7 +6586,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-tablet"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "block2 0.6.2",
  "log",
@@ -6602,7 +6602,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-testkit"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "memory-stats",
  "serde_json",
@@ -6611,7 +6611,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-text"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "base64 0.23.1",
  "craft",
@@ -6629,7 +6629,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-ui-egui"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -6673,7 +6673,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-vector"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "patronusphoto-color",
  "patronusphoto-doc",
@@ -6684,7 +6684,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-web"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "craft-image-codecs",
  "craft-psd",
@@ -6707,7 +6707,7 @@ dependencies = [
 
 [[package]]
 name = "patronusphoto-web-boot"
-version = "0.23.2"
+version = "0.23.3"
 dependencies = [
  "flate2",
  "js-sys",
