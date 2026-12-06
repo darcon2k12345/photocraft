@@ -108,6 +108,20 @@ fn is_installer_entry(app: &App, display_name: &str, publisher: &str) -> bool {
     (publisher == PUBLISHER || publisher == LEGACY_PUBLISHER) && app.names().any(|n| n == display_name)
 }
 
+/// The exes of a per-user install of `app` in its default folders under `local_app_data`
+/// (`Programs\Patronus\<App>`, then the older `Programs\<App>`), under every name and exe it has had.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn per_user_candidates(app: &App, local_app_data: Option<&Path>) -> Vec<PathBuf> {
+    let Some(local) = local_app_data else { return Vec::new() };
+    let mut out = Vec::new();
+    for name in app.names() {
+        for dir in crate::msi_migrate::default_folders(local, name) {
+            out.extend(app.stems().map(|stem| dir.join(format!("{stem}.exe"))));
+        }
+    }
+    out
+}
+
 /// Where a Windows install of `app` may keep its exe, in the order to try: the entry's
 /// `InstallLocation`, then `<App>` under each Program Files root for each name the app has had,
 /// and in each folder `<stem>.exe` for each stem, current first. Doesn't touch the disk.
@@ -161,3 +175,29 @@ pub mod freebsd;
 
 #[cfg(test)]
 pub(crate) mod tests;
+
+#[cfg(test)]
+mod patronus_per_user_tests {
+    use super::*;
+
+    fn app() -> App {
+        App { former_ids: &["oldname"], former_names: &["OldName"], ..App::new("patronusapp", "Patronus App", "t", "o/r") }
+    }
+
+    #[test]
+    fn a_per_user_install_is_sought_in_both_default_folders_under_every_name() {
+        let local = PathBuf::from(r"C:\Users\Someone\AppData\Local");
+        let found = per_user_candidates(&app(), Some(&local));
+        let programs = local.join("Programs");
+        assert_eq!(found[0], programs.join("Patronus").join("Patronus App").join("patronusapp.exe"));
+        assert!(found.contains(&programs.join("Patronus").join("Patronus App").join("oldname.exe")));
+        assert!(found.contains(&programs.join("Patronus App").join("patronusapp.exe")));
+        assert!(found.contains(&programs.join("Patronus").join("OldName").join("oldname.exe")));
+        assert!(found.iter().all(|p| p.starts_with(&local)), "{found:?}");
+    }
+
+    #[test]
+    fn without_a_local_app_data_folder_there_is_nothing_to_search() {
+        assert!(per_user_candidates(&app(), None).is_empty());
+    }
+}

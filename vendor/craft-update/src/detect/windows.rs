@@ -52,6 +52,9 @@ pub fn msi_installs(app: &App) -> Vec<MsiInstall> {
             }
             let version = key.get_value::<String, _>("DisplayVersion").ok().and_then(|v| version::parse(&v));
             let location: String = key.get_value("InstallLocation").unwrap_or_default();
+            // Windows Installer's own entry for a per-user install often has no `InstallLocation`;
+            // the package's `Craft.<id>` entry (see craft_entry_location) always does.
+            let location = if location.is_empty() { craft_entry_location(&root, flags, app).unwrap_or_default() } else { location };
             let exe = exe_path(app, (!location.is_empty()).then(|| PathBuf::from(location)).or_else(|| install_dir(app)));
             out.push(MsiInstall { product_code: code, version, exe });
         }
@@ -68,9 +71,22 @@ pub fn msi_installs(app: &App) -> Vec<MsiInstall> {
 /// The folder the app's MSI remembers for its next upgrade, which is where it went when the
 /// launcher chose the folder.
 fn install_dir(app: &App) -> Option<PathBuf> {
-    [KEY_WOW64_64KEY, KEY_WOW64_32KEY].into_iter().find_map(|flags| {
-        let key = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey_with_flags(format!(r"SOFTWARE\{}", app.name), KEY_READ | flags).ok()?;
-        key.get_value::<String, _>("InstallDir").ok().filter(|d| !d.is_empty()).map(PathBuf::from)
+    // Per machine the package writes this under HKEY_LOCAL_MACHINE, per user under HKEY_CURRENT_USER.
+    [(HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY), (HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY), (HKEY_CURRENT_USER, 0)].into_iter().find_map(|(hive, flags)| {
+        app.names().find_map(|name| {
+            let key = RegKey::predef(hive).open_subkey_with_flags(format!(r"SOFTWARE\{name}"), KEY_READ | flags).ok()?;
+            key.get_value::<String, _>("InstallDir").ok().filter(|d| !d.is_empty()).map(PathBuf::from)
+        })
+    })
+}
+
+/// The `InstallLocation` of the package's own `Craft.<id>` uninstall entry in `root`. Its display
+/// name carries a "(Craft Apps)" suffix, so [`is_installer_entry`] never matches it, but it always
+/// names the folder the package was installed to.
+fn craft_entry_location(root: &RegKey, flags: u32, app: &App) -> Option<String> {
+    app.stems().find_map(|stem| {
+        let key = root.open_subkey_with_flags(format!("Craft.{stem}"), KEY_READ | flags).ok()?;
+        key.get_value::<String, _>("InstallLocation").ok().filter(|l| !l.is_empty())
     })
 }
 
@@ -78,8 +94,8 @@ fn install_dir(app: &App) -> Option<PathBuf> {
 fn exe_path(app: &App, location: Option<PathBuf>) -> Option<PathBuf> {
     for stem in app.stems() {
         let app_paths = format!(r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{stem}.exe");
-        for flags in [KEY_WOW64_64KEY, KEY_WOW64_32KEY] {
-            if let Ok(key) = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey_with_flags(&app_paths, KEY_READ | flags)
+        for (hive, flags) in [(HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY), (HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY), (HKEY_CURRENT_USER, 0)] {
+            if let Ok(key) = RegKey::predef(hive).open_subkey_with_flags(&app_paths, KEY_READ | flags)
                 && let Ok(path) = key.get_value::<String, _>("")
             {
                 let p = PathBuf::from(path.trim_matches('"'));
@@ -95,7 +111,8 @@ fn exe_path(app: &App, location: Option<PathBuf>) -> Option<PathBuf> {
             roots.push(PathBuf::from(pf));
         }
     }
-    exe_candidates(app, location.as_deref(), &roots).into_iter().find(|p| p.exists())
+    let per_user = super::per_user_candidates(app, crate::folders::data_local_dir().as_deref());
+    exe_candidates(app, location.as_deref(), &roots).into_iter().chain(per_user).find(|p| p.exists())
 }
 
 /// The newest MSI install of `app` registered with the Windows Installer, if any.
