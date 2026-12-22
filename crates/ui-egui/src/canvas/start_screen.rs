@@ -67,23 +67,14 @@ fn reveal(app: &mut PatronusPhotoApp, path: &std::path::Path) {
     let _ = (app, path);
 }
 
-/// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
-/// Learn.
-fn links() -> [StartLink; 2] {
-    [
-        StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true),
-        StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::TUTORIALS),
-    ]
+/// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents.
+fn links() -> [StartLink; 1] {
+    [StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true)]
 }
 
-/// The community pages, at the bottom of the Home rail.
-fn footer_links() -> [StartLink; 3] {
-    [
-        StartLink::url(tl!("Releases"), Some(IconId::new("link")), crate::links::APP_PAGE),
-        // A speech bubble and a chain link, as the rail showed before the framework move (#15449).
-        StartLink::url(tl!("Community"), Some(IconId::new("note")), crate::links::DISCORD),
-        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
-    ]
+/// The support action, at the bottom of the Home rail.
+fn footer_links() -> [StartLink; 1] {
+    [StartLink::command(tl!("Request Support"), Some(IconId::new("mail")), "help.requestSupport")]
 }
 
 /// Shows Home over the open documents, or leaves it for them: the rule of the options bar's Home button, the Home

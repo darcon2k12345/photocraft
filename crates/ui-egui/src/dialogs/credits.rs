@@ -77,19 +77,14 @@ pub fn credits() -> Credits {
     Credits::new(people, models, TOTAL_COMMITS)
 }
 
-/// The About tab's contents: name, blurb, version, the community button and the project links.
+/// The About tab's contents: name, blurb, version and the support button.
 pub fn about_info(_app: &PatronusPhotoApp) -> AboutInfo {
     AboutInfo::new(
         "Patronus Photo",
         tl!("Patronus Photo — an open-source, native image editor written in Rust."),
         patronusphoto_engine::build_info::long_version(),
     )
-    .community(AboutLink::new(tl!("Join the discussion"), crate::links::DISCORD))
-    .links([
-        AboutLink::new(tl!("Patronus Photo releases"), crate::links::APP_PAGE),
-        AboutLink::new(tl!("GitHub"), crate::links::GITHUB),
-        AboutLink::new(tl!("Patronus"), crate::links::PATRONUS_WEBSITE),
-    ])
+    .community(AboutLink::new(tl!("Request Support"), crate::links::SUPPORT))
     .built_with("egui · wgpu · patronusphoto-engine")
 }
 

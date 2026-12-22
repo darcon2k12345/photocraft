@@ -1,5 +1,5 @@
-//! #15527: the Home screen uses the framework's Home layout, with Home and Learn in a left rail beside the content,
-//! the community links at the bottom of that rail and the Patronus Photo title above the page.
+//! #15527: the Home screen uses the framework's Home layout, with Home in a left rail beside the content,
+//! Request Support at the bottom of that rail and the Patronus Photo title above the page.
 use crate::PatronusPhotoApp;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
@@ -30,15 +30,15 @@ fn home_and_the_links_sit_in_a_rail_left_of_the_content_at_desktop_width() {
     let h = harness();
     let hint = rect(&h, DROP_HINT);
     let title = rect(&h, "Patronus Photo");
-    for label in ["Home", "Learn", "Releases", "Community", "GitHub"] {
+    for label in ["Home", "Request Support"] {
         let link = rect(&h, label);
         assert!(link.right() <= hint.left(), "{label} {link:?} must be in the rail left of the drop hint {hint:?}");
         assert!(link.right() <= title.left(), "{label} {link:?} must be left of the title {title:?}");
     }
-    assert!(rect(&h, "Home").bottom() <= rect(&h, "Learn").top(), "Learn follows Home");
     let middle = h.ctx.content_rect().center().y;
-    for label in ["Releases", "Community", "GitHub"] {
-        assert!(rect(&h, label).top() > middle, "{label} sits at the bottom of the rail");
+    assert!(rect(&h, "Request Support").top() > middle, "Request Support sits at the bottom of the rail");
+    for removed in ["Learn", "Releases", "Community", "GitHub"] {
+        assert!(h.query_all_by_label(removed).next().is_none(), "{removed} should not be shown on the Home rail");
     }
     assert!(title.bottom() <= hint.top(), "the title is above the page");
 }
