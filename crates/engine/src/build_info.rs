@@ -16,8 +16,8 @@ pub const VERSION: &str = match option_env!("PATRONUSPHOTO_OVERRIDE_VERSION") {
     None => env!("CARGO_PKG_VERSION"),
 };
 
-/// The releases page the About and memory-error texts link to.
-pub const RELEASES: &str = "https://github.com/storytold/photocraft/releases";
+/// The support address shown in in-app help and memory-limit messages.
+pub const SUPPORT_EMAIL: &str = "support@patronusuk.com";
 
 /// The full git commit this build was made from, when the build environment recorded it.
 pub fn git_sha() -> Option<&'static str> {

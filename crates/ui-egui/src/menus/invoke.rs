@@ -165,7 +165,7 @@ fn invoke_early_commands(app: &mut PatronusPhotoApp, ctx: &egui::Context, id: &s
     if let Some(result) = crate::panel_docking::command(app, id, params) {
         return Some(result);
     }
-    // Help › Discord, website, GitHub, Report an Issue.
+    // Help › Request Support.
     if let Some(url) = crate::links::url_for(id) {
         return Some(Ok(crate::links::open(app, ctx, url)));
     }

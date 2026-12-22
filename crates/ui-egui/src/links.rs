@@ -1,24 +1,17 @@
-//! Community and project links: the Help menu, the About dialog, the start screen and the title
-//! bar all open these. They point at the Patronus Photo repository on GitHub.
+//! Support link: the Help menu, the About dialog, and the start screen open the user's email
+//! app addressed to Patronus support.
 
 use serde_json::{Value, json};
 
 use crate::PatronusPhotoApp;
 
-/// Where the community talks: the repository's GitHub Discussions. (The constant and its `help.discord`
-/// command keep the names they have always had, so automation stays compatible.)
-pub const DISCORD: &str = "https://github.com/darcon2k12345/photocraft/discussions";
-/// Patronus on GitHub.
-pub const PATRONUS_WEBSITE: &str = "https://github.com/darcon2k12345";
-/// Where Patronus Photo's installers are published.
-pub const APP_PAGE: &str = "https://github.com/darcon2k12345/photocraft/releases";
-pub const TUTORIALS: &str = "https://github.com/darcon2k12345/photocraft#readme";
-pub const GITHUB: &str = "https://github.com/darcon2k12345/photocraft";
-pub const ISSUES: &str = "https://github.com/darcon2k12345/photocraft/issues";
+/// Patronus support email address.
+pub const SUPPORT_EMAIL: &str = patronusphoto_engine::build_info::SUPPORT_EMAIL;
+/// Mailto URI opened by Request Support.
+pub const SUPPORT: &str = "mailto:support@patronusuk.com";
 
 /// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
-pub const COMMANDS: &[(&str, &str)] =
-    &[("help.discord", DISCORD), ("help.website", APP_PAGE), ("help.artcraftWebsite", PATRONUS_WEBSITE), ("help.github", GITHUB), ("help.reportIssue", ISSUES)];
+pub const COMMANDS: &[(&str, &str)] = &[("help.requestSupport", SUPPORT)];
 
 pub fn url_for(id: &str) -> Option<&'static str> {
     static URLS: std::sync::OnceLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::OnceLock::new();
@@ -33,12 +26,14 @@ pub fn url_for(id: &str) -> Option<&'static str> {
     .copied()
 }
 
-/// Open `url` in the system browser (a new tab on the web) and note it in the status bar. Prefers
-/// the platform `open_url` service (reliable on Windows/macOS/Linux); falls back to `ctx.open_url`.
+/// Open `url` in the system handler (browser for web URLs, email app for `mailto:`) and note it in
+/// the status bar. Prefers the platform `open_url` service (reliable on Windows/macOS/Linux); falls
+/// back to `ctx.open_url`.
 pub fn open(app: &mut PatronusPhotoApp, ctx: &egui::Context, url: &str) -> Value {
     let opened = app.services.open_url.as_ref().map(|f| f(url).is_ok()).unwrap_or(false);
     if !opened {
-        ctx.open_url(egui::OpenUrl::new_tab(url));
+        let open_url = if url.starts_with("mailto:") { egui::OpenUrl::same_tab(url) } else { egui::OpenUrl::new_tab(url) };
+        ctx.open_url(open_url);
     }
     let template = "Opened {url}";
     app.ui.status = crate::i18n::fmt(tl!(template), &[("url", url)]);
@@ -51,8 +46,8 @@ mod tests {
 
     #[test]
     fn links_open_through_the_platform_service() {
-        // Issue #14: links (Help menu, Discord button, start-page links) must open in the browser.
-        // They route through the `open_url` service rather than the unreliable `ctx.open_url`.
+        // Issue #14: links (Help menu, About dialog, start-page link) must route through the
+        // `open_url` service rather than the unreliable `ctx.open_url`.
         use std::sync::{Arc, Mutex};
         let opened: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
         let rec = opened.clone();
@@ -70,8 +65,23 @@ mod tests {
             crate::menus::invoke(&mut app, &ctx, id, json!({})).unwrap();
             assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(*url), "{id}");
         }
-        // The direct open() helper (Discord button / start-page links) also uses it.
-        open(&mut app, &ctx, DISCORD);
-        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(DISCORD));
+        // The direct open() helper (About dialog) also uses it.
+        open(&mut app, &ctx, SUPPORT);
+        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(SUPPORT));
+
+        // Help menu exposes Request Support and none of the removed GitHub links.
+        let rows = crate::menus::menu_rows(&app);
+        let help_ids: Vec<&str> = rows.iter().filter(|r| r.path == ["Help"]).map(|r| r.command.id.as_str()).collect();
+        assert!(help_ids.contains(&"help.requestSupport"), "Help menu includes Request Support: {help_ids:?}");
+        for removed in ["help.discord", "help.website", "help.artcraftWebsite", "help.github", "help.reportIssue"] {
+            assert!(!help_ids.contains(&removed), "Help menu should not include {removed}: {help_ids:?}");
+        }
+
+        // About dialog exposes a single Request Support link and no GitHub links.
+        let about = crate::dialogs::credits::about_info(&app);
+        let support = about.community.expect("About dialog has Request Support");
+        assert_eq!(support.label.as_str(), "Request Support");
+        assert_eq!(support.url, SUPPORT);
+        assert!(about.links.is_empty(), "About dialog should not have extra GitHub links: {:?}", about.links);
     }
 }
