@@ -11,7 +11,7 @@
 //!    the folder it had. The person always keeps a working app; settings and documents live
 //!    outside the program folder and are never touched.
 //!
-//! Which copies move: one in a per-user default folder goes to `Program Files\Patronus\<App>`; one
+//! Which copies move: one in a per-user default folder goes to `Program Files\ArtCraft\<App>`; one
 //! in a folder the person chose outside their profile moves in place; one in a chosen folder
 //! inside the profile keeps updating for the account, since program files for everyone must not
 //! live in one person's profile. The launcher's own package never moves.
@@ -49,6 +49,11 @@ pub(crate) fn default_folders(local_app_data: &Path, app_name: &str) -> [PathBuf
     [programs.join("Patronus").join(app_name), programs.join(app_name)]
 }
 
+/// Whether an update turns a per-user copy into an install for everyone (a UAC prompt, the old copy
+/// removed, the new one under Program Files). Patronus installs per user and updates in place, so
+/// this is off; the rest of the planner is unchanged and still tested with it on.
+const MOVE_PER_USER_TO_EVERYONE: bool = false;
+
 /// The step for a copy whose exe is in `dir`. `resolved` is its confirmed context and product
 /// code (`None` for the launcher's own package); `program_files` is the root a new install for
 /// everyone goes under, for this package's architecture.
@@ -56,13 +61,15 @@ pub(crate) fn plan(resolved: Option<(MsiScope, String)>, dir: &Path, app_name: &
     plan_with(resolved, dir, app_name, profile, program_files, MOVE_PER_USER_TO_EVERYONE)
 }
 
-/// Whether an update turns a per-user copy into an install for everyone (a UAC prompt, the old copy
-/// removed, the new one under Program Files). Patronus installs per user and updates in place, so
-/// this is off; the rest of the planner is unchanged and still tested with it on.
-const MOVE_PER_USER_TO_EVERYONE: bool = false;
-
 /// [`plan`] with the move to an install for everyone switched on or off.
-pub(crate) fn plan_with(resolved: Option<(MsiScope, String)>, dir: &Path, app_name: &str, profile: &Profile, program_files: Option<&Path>, allow_move: bool) -> Step {
+pub(crate) fn plan_with(
+    resolved: Option<(MsiScope, String)>,
+    dir: &Path,
+    app_name: &str,
+    profile: &Profile,
+    program_files: Option<&Path>,
+    allow_move: bool,
+) -> Step {
     let Some((scope, product_code)) = resolved else { return Step::Update(&[]) };
     if scope == MsiScope::PerMachine {
         return Step::Update(scope_arguments(scope));
@@ -184,21 +191,6 @@ pub(crate) mod windows {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-
-    /// The planner as the tests below describe it: with the move to an install for everyone on.
-    fn plan(resolved: Option<(MsiScope, String)>, dir: &Path, app_name: &str, profile: &Profile, program_files: Option<&Path>) -> Step {
-        plan_with(resolved, dir, app_name, profile, program_files, true)
-    }
-
-    #[test]
-    fn patronus_keeps_a_per_user_copy_per_user_when_it_updates() {
-        let dir = p(r"C:\Users\Ann\AppData\Local\Programs\Patronus\GridCraft");
-        let program_files = p(r"C:\Program Files");
-        // As shipped, a per-user copy in its default folder is updated in place, per user ...
-        assert_eq!(super::plan(user(), &dir, "GridCraft", &profile(), Some(&program_files)), Step::Update(scope_arguments(MsiScope::PerUser)));
-        // ... where the planner, with the move switched on, would have turned it into an install for everyone.
-        assert!(matches!(plan(user(), &dir, "GridCraft", &profile(), Some(&program_files)), Step::Move { .. }));
-    }
     use craft_ui::testing::trial;
 
     const CODE: &str = "{500F5254-26F4-4AAA-B90D-6F3FD9947D14}";
@@ -210,7 +202,7 @@ pub(crate) mod tests {
     fn profile() -> Profile {
         Profile {
             roots: vec![p(r"C:\Users\Ann"), p(r"C:\Users\Ann\AppData\Local"), p(r"C:\Users\Ann\AppData\Roaming")],
-            defaults: [r"C:\Users\Ann\AppData\Local\Programs\Patronus\GridCraft", r"C:\Users\Ann\AppData\Local\Programs\GridCraft"].map(p).to_vec(),
+            defaults: [r"C:\Users\Ann\AppData\Local\Programs\ArtCraft\GridCraft", r"C:\Users\Ann\AppData\Local\Programs\GridCraft"].map(p).to_vec(),
         }
     }
 

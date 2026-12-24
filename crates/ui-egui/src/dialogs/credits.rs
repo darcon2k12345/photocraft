@@ -79,13 +79,19 @@ pub fn credits() -> Credits {
 
 /// The About tab's contents: name, blurb, version and the support button.
 pub fn about_info(_app: &PatronusPhotoApp) -> AboutInfo {
-    AboutInfo::new(
-        "Patronus Photo",
-        tl!("Patronus Photo — an open-source, native image editor written in Rust."),
-        patronusphoto_engine::build_info::long_version(),
-    )
-    .community(AboutLink::new(tl!("Request Support"), crate::links::SUPPORT))
-    .built_with("egui · wgpu · patronusphoto-engine")
+    about_info_for(crate::os_window::identity(), patronusphoto_engine::build_info::long_version(), patronusphoto_engine::build_info::git_sha())
+}
+
+fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, commit: Option<&str>) -> AboutInfo {
+    let nightly = identity == crate::os_window::LaunchIdentity::NightlyV1;
+    let version = if nightly { nightly_about_version(&version, commit) } else { version };
+    AboutInfo::new(crate::os_window::name_for(identity), tl!("Patronus Photo — an open-source, native image editor written in Rust."), version)
+        .community(AboutLink::new(tl!("Request Support"), crate::links::SUPPORT))
+        .built_with("egui · wgpu · patronusphoto-engine")
+}
+
+fn nightly_about_version(version: &str, commit: Option<&str>) -> String {
+    format!("{version}\nCommit: {}", commit.filter(|value| !value.is_empty()).unwrap_or("unavailable"))
 }
 
 /// Opens the About dialog on `tab`.
@@ -110,5 +116,44 @@ pub(crate) fn take(app: &mut PatronusPhotoApp, ctx: &egui::Context) {
     // Issue reports take the English lines whatever the interface language, as the Copy button always has.
     if app.framework.dialogs.get_mut::<HostedReport>().and_then(HostedReport::take_copied).is_some() {
         ctx.copy_text(crate::gpu_status::system_info(app).join("\n"));
+    }
+}
+
+#[cfg(test)]
+mod nightly_about_tests {
+    use super::*;
+    use crate::os_window::LaunchIdentity;
+
+    #[test]
+    fn stable_about_preserves_its_name_version_and_support_link() {
+        let info = about_info_for(LaunchIdentity::Stable, "0.24.6 (dev build)".into(), None);
+        let expected = AboutInfo::new("Patronus Photo", "", "0.24.6 (dev build)".to_owned());
+        assert_eq!(info.app_name, expected.app_name);
+        assert_eq!(info.version, expected.version);
+        assert!(info.links.is_empty(), "About dialog should not include external links: {:?}", info.links);
+        let support = info.community.expect("About dialog has Request Support");
+        assert_eq!(support.label.as_str(), "Request Support");
+        assert_eq!(support.url, crate::links::SUPPORT);
+    }
+
+    #[test]
+    fn nightly_about_names_its_channel_and_keeps_support_link() {
+        let commit = "0123456789abcdef0123456789abcdef01234567";
+        let version = "0.24.6-nightly.20261121.17.1.g0123456789ab";
+        let info = about_info_for(LaunchIdentity::NightlyV1, version.into(), Some(commit));
+        let expected = AboutInfo::new("Patronus Photo Nightly", "", nightly_about_version(version, Some(commit)));
+        assert_eq!(info.app_name, expected.app_name);
+        assert_eq!(info.version, expected.version);
+        assert!(info.links.is_empty());
+        assert_eq!(info.community.unwrap().url, crate::links::SUPPORT);
+    }
+
+    #[test]
+    fn nightly_about_retains_the_full_tag_and_commit_without_inventing_missing_provenance() {
+        let commit = "0123456789abcdef0123456789abcdef01234567";
+        let version = "0.24.6-nightly.20261121.17.1.g0123456789ab";
+        assert_eq!(nightly_about_version(version, Some(commit)), format!("{version}\nCommit: {commit}"));
+        assert_eq!(nightly_about_version(version, None), format!("{version}\nCommit: unavailable"));
+        assert_eq!(nightly_about_version(version, Some("")), format!("{version}\nCommit: unavailable"));
     }
 }

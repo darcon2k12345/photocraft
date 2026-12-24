@@ -121,4 +121,8 @@ impl BandRenderer for CpuRenderer {
         })
         .map_err(RenderError::sink)
     }
+
+    fn forget_document(&mut self, doc: DocId) {
+        patronusphoto_compose::forget_haze(doc);
+    }
 }

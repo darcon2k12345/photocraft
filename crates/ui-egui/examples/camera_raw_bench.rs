@@ -1,4 +1,5 @@
 //! Real Camera Raw proxy-update timing on a 36 MP document (CPU preparation, not GPU presentation).
+use patronusphoto_engine::color_cmds::ColorExt;
 use patronusphoto_ui_egui::{PatronusPhotoApp, camera_raw_ui};
 use serde_json::{Value, json};
 

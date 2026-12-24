@@ -9,6 +9,10 @@ use crate::PatronusPhotoApp;
 use crate::canvas::active_view;
 use crate::state::Tool;
 
+/// View › Pixel Aspect Ratio › Delete Pixel Aspect Ratio…, compiled with these tests.
+#[path = "view_delete_pixel_aspect_ratio_tests.rs"]
+mod view_delete_pixel_aspect_ratio_tests;
+
 fn harness() -> Harness<'static, Box<PatronusPhotoApp>> {
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), crate::Services::default());
     app.run("file.new", json!({"width": 200, "height": 100, "background": "transparent"})).unwrap();
@@ -23,7 +27,7 @@ fn harness() -> Harness<'static, Box<PatronusPhotoApp>> {
             if !ctx.fonts(|f| f.families().contains(&egui::FontFamily::Name("medium".into()))) {
                 return;
             }
-            egui::CentralPanel::default().show(ui, |ui| crate::canvas::document_area(app, ui));
+            egui::CentralPanel::default().show(ui, |ui| crate::canvas::testing::document_area(app, ui));
         },
         app,
     );

@@ -6,7 +6,7 @@
 //! `craft-i18n.rev` to a commit that drops one fails that test until it is updated.
 //!
 //! The catalogs live in [storytold/craft-i18n](https://github.com/storytold/craft-i18n)
-//! (`locales/<code>/common.tsv`, shared by the Crafting Apps, and `patronusphoto.tsv`), not in this
+//! (`locales/<code>/common.tsv`, shared by the Crafting Apps, and `photocraft.tsv`), not in this
 //! repository. `build.rs` embeds them from `CRAFT_I18N_DIR` (CI and releases check out the commit
 //! in `craft-i18n.rev`); without it the build is English only. Lookup, fallback (Patronus Photo's rows
 //! over shared ones), plural forms (CLDR) and language names are the `craft-i18n` crate's
@@ -14,12 +14,12 @@
 //! and `{name}` placeholders stay here.
 //!
 //! # Adding or changing a translation
-//! In craft-i18n: add rows to `locales/<code>/patronusphoto.tsv` (its `docs/integration.md`). They
+//! In craft-i18n: add rows to `locales/<code>/photocraft.tsv` (its `docs/integration.md`). They
 //! show here once `craft-i18n.rev` moves to a commit that has them. A feature PR here adds the
 //! English only; `cargo xtask i18n-report` lists what each language lacks.
 //!
 //! # Adding a language
-//! 1. craft-i18n gets `locales/<code>/patronusphoto.tsv` with its `@id language.name` row.
+//! 1. craft-i18n gets `locales/<code>/photocraft.tsv` with its `@id language.name` row.
 //! 2. Add one row to [`LANGUAGES`].
 //!
 //! That is all: the Preferences dropdown and the system-locale match pick it up from the registry.
@@ -56,14 +56,23 @@ static I18N: LazyLock<I18n> = LazyLock::new(|| {
     i18n
 });
 
+fn new_framework_i18n() -> craft::i18n::I18n {
+    let offered: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
+    craft::i18n::I18n::new(CRAFT_I18N, &offered).0
+}
+
 /// The same catalogs for the craft framework's components, which take their words from the
 /// framework's own craft-i18n through the `Host`.
 pub(crate) fn framework_i18n() -> &'static std::sync::Arc<craft::i18n::I18n> {
-    static FRAMEWORK: LazyLock<std::sync::Arc<craft::i18n::I18n>> = LazyLock::new(|| {
-        let offered: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
-        std::sync::Arc::new(craft::i18n::I18n::new(CRAFT_I18N, &offered).0)
-    });
+    static FRAMEWORK: LazyLock<std::sync::Arc<craft::i18n::I18n>> = LazyLock::new(|| std::sync::Arc::new(new_framework_i18n()));
     &FRAMEWORK
+}
+
+#[cfg(test)]
+pub(crate) fn framework_i18n_in_number_region(tag: &str) -> craft::i18n::I18n {
+    let i18n = new_framework_i18n();
+    i18n.set_region(&craft::i18n::Region::from_tag(tag), craft::i18n::Digits::Latin);
+    i18n
 }
 
 /// One UI language Patronus Photo offers, when its catalogs are embedded: what the app needs beyond
@@ -243,7 +252,7 @@ impl Lang {
     }
 
     /// Whether `translated`, the lookup's text for (`context`, `source`), comes from Patronus Photo's
-    /// own catalog (`patronusphoto.tsv`, not the shared `common.tsv`). The shared catalog's `@id` rows
+    /// own catalog (`photocraft.tsv`, not the shared `common.tsv`). The shared catalog's `@id` rows
     /// are keyed by the other apps' command ids, which can name another command, so command-id
     /// lookups ask this; every `@id` row Patronus Photo had is in its own catalog. Comparing the text,
     /// not only the key, keeps a shared row out when craft-i18n skipped a malformed own row. A test
@@ -279,7 +288,7 @@ impl Lang {
     }
 }
 
-/// Patronus Photo's own embedded catalog text (`patronusphoto.tsv`) in the locale `code`; empty when
+/// Patronus Photo's own embedded catalog text (`photocraft.tsv`) in the locale `code`; empty when
 /// there is none.
 fn app_catalog(code: &str) -> &'static str {
     CRAFT_I18N.iter().find(|(c, ..)| c.eq_ignore_ascii_case(code)).map_or("", |(_, _, app)| *app)
@@ -342,6 +351,10 @@ fn candidates(tag: &str) -> Vec<String> {
         // than English.
         out.insert(out.len() - 1, "nb".to_string());
     }
+    if primary == "iw" && !out.iter().any(|c| c == "he") {
+        // Legacy ISO 639-1 code for Hebrew maps to `he`.
+        out.push("he".to_string());
+    }
     out
 }
 
@@ -393,6 +406,14 @@ impl<K: Eq + std::hash::Hash, V: Clone> LangCache<K, V> {
     }
 }
 
+/// Names the language and catalog the UI is drawn in now, for a cache whose values hold translated text: equal keys
+/// mean equal text. Catalog identity keeps test and preview catalogs apart even under one language code, as
+/// [`LangCache::get_or_build`] does.
+pub(crate) fn current_key() -> (&'static str, usize) {
+    let lang = current();
+    (lang.code(), std::ptr::from_ref(lang.i18n()) as usize)
+}
+
 /// Temporarily draw in another language, restoring the previous one even on unwinding.
 /// Preferences previews use this without changing the saved setting or other dialogs.
 pub fn with_language<R>(lang: Lang, draw: impl FnOnce() -> R) -> R {
@@ -420,20 +441,43 @@ pub fn language_scope(lang: Lang) -> impl Drop {
 /// Apply a committed language to this context. Font caches are rebuilt only on a language
 /// change, so Han glyphs follow the selected script even when the previous font covered them.
 pub fn sync_context(ctx: &egui::Context, language: &str) {
+    if set_context_language(ctx, language) {
+        crate::theme::install_fonts(ctx);
+        ctx.request_repaint();
+    }
+}
+
+/// Record the language before startup installs fonts, or report a later change to the caller.
+pub(crate) fn set_context_language(ctx: &egui::Context, language: &str) -> bool {
     let lang = Lang::from_pref(language);
     set_current(lang);
     let id = egui::Id::unique("patronusphoto-ui-language");
     let changed = ctx.data(|data| data.get_temp::<Lang>(id) != Some(lang));
     if changed {
         ctx.data_mut(|data| data.insert_temp(id, lang));
-        crate::theme::install_fonts(ctx);
-        ctx.request_repaint();
     }
+    changed
 }
 
 /// Does `lang` have a catalog entry for this plain string? (English never does: it is the source.)
 pub fn has(lang: Lang, s: &str) -> bool {
     lang.i18n().get(lang.lang, "", s).is_some()
+}
+
+/// Builds what the first frame reads from the catalogs ahead of it: the index, the rows of
+/// `language` (the `interface.language` preference) and the names the language menu lists. The
+/// desktop app runs it on a background thread while its window opens ([`crate::warm`]).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn warm(language: &str) {
+    let lang = Lang::from_pref(language);
+    let _ = tr(lang, "File");
+    let framework = framework_i18n();
+    for l in framework.languages() {
+        let _ = framework.name(l);
+    }
+    if let Some(l) = framework.from_code(lang.code()) {
+        let _ = framework.t(l, "File");
+    }
 }
 
 /// Translate an English UI string into the current language ([`tr`] with [`current`]).

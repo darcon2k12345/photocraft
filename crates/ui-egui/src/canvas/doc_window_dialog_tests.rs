@@ -43,10 +43,11 @@ fn window_rect() -> Rect {
 /// own view is 1:1 around the document's centre.
 fn harness(mut app: Box<PatronusPhotoApp>) -> Harness<'static, (Box<PatronusPhotoApp>, bool)> {
     let document = app.session.documents()[0].doc.id;
-    let id = app.ui.document_windows.new_window_for(&document, window_rect());
+    let key = app.ui.extra_views.mint(document);
+    app.ui.document_windows.new_window_for(&key, window_rect());
     let size = app.session.active().unwrap().doc.size;
     let view = View { zoom: 1.0, center: [size.width as f32 / 2.0, size.height as f32 / 2.0], pending: Vec::new(), ..app.ui.views[0].clone() };
-    app.ui.window_views.insert(id, view);
+    app.ui.extra_views.insert(key, view);
     let mut h = Harness::builder().with_size(vec2(900.0, 700.0)).with_context(app.ctx().clone()).build_ui_state(
         |ui, (app, ready): &mut (Box<PatronusPhotoApp>, bool)| {
             if *ready {

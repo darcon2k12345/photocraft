@@ -116,7 +116,7 @@ fn main() {
             services.xwayland_command = wayland_notice.then(|| "WAYLAND_DISPLAY= patronusphoto".into());
             let mut app = PatronusPhotoApp::with_context(cc.egui_ctx.clone(), patronusphoto_engine::Session::new(), services);
             if update_notice {
-                patronusphoto_ui_egui::updates_ui::preview_release(&mut app, "99.0.0", "https://github.com/storytold/photocraft/releases/tag/v99.0.0");
+                patronusphoto_ui_egui::updates_ui::preview_release(&mut app, "99.0.0", "https://github.com/darcon2k12345/photocraft/releases/tag/v99.0.0");
             }
             app.background_jobs = background_jobs;
             // `--safe-gpu`: the CPU canvas, as the desktop app's `--safe-gpu` launch.

@@ -64,8 +64,8 @@ fn translation<'a>(i18n: &'a craft_i18n::I18n, lang: craft_i18n::Lang, key: &'a 
     }
 }
 
-/// The catalogs of every locale under `dir` with a `patronusphoto.tsv`, as the app's build.rs embeds
-/// them: (locale, shared `common.tsv` or "", `patronusphoto.tsv`). Read once per run, so leaked.
+/// The catalogs of every locale under `dir` with a `photocraft.tsv`, as the app's build.rs embeds
+/// them: (locale, shared `common.tsv` or "", `photocraft.tsv`). Read once per run, so leaked.
 fn embedded(dir: &Path) -> Result<&'static craft_i18n::Embedded, String> {
     let list = fs::read_dir(dir).map_err(|e| format!("{} is not a craft-i18n checkout ({e})", dir.display()))?;
     let mut out: Vec<(&'static str, &'static str, &'static str)> = Vec::new();
@@ -75,12 +75,12 @@ fn embedded(dir: &Path) -> Result<&'static craft_i18n::Embedded, String> {
         let Some(code) = path.file_name().and_then(|n| n.to_str()).map(str::to_string) else { continue };
         // A locale without the file is skipped (or reads without a shared catalog); a file that is
         // there but can't be read is an error, not a gap in the coverage.
-        let Some(app) = read_optional(&path.join("patronusphoto.tsv"))? else { continue };
+        let Some(app) = read_optional(&path.join("photocraft.tsv"))? else { continue };
         let shared = read_optional(&path.join("common.tsv"))?.unwrap_or_default();
         out.push((Box::leak(code.into_boxed_str()), Box::leak(shared.into_boxed_str()), Box::leak(app.into_boxed_str())));
     }
     if out.is_empty() {
-        return Err(format!("{} has no locale with a patronusphoto.tsv", dir.display()));
+        return Err(format!("{} has no locale with a photocraft.tsv", dir.display()));
     }
     out.sort();
     Ok(Box::leak(out.into_boxed_slice()))
@@ -97,7 +97,10 @@ fn read_optional(path: &Path) -> Result<Option<String>, String> {
 
 fn source_keys(root: &Path) -> Result<BTreeSet<Key>, String> {
     let ui_sources = source_files(&root.join("crates/ui-egui/src"))?;
-    let engine_sources = source_files(&root.join("crates/engine/src"))?;
+    let mut engine_sources = Vec::new();
+    for dir in engine_source_dirs(root)? {
+        engine_sources.extend(source_files(&dir)?);
+    }
     let mut keys = tl_keys(&ui_sources);
     keys.extend(plural_keys(&ui_sources));
 
@@ -131,7 +134,7 @@ fn format_report(
     }
     let unresolved: Vec<&str> = languages.iter().filter(|language| !resolved(language)).map(|language| language.code.as_str()).collect();
     if !unresolved.is_empty() {
-        report.push_str(&format!("\nRegistered without a patronusphoto.tsv in the checkout (shown in English, not counted): {}\n", unresolved.join(", ")));
+        report.push_str(&format!("\nRegistered without a photocraft.tsv in the checkout (shown in English, not counted): {}\n", unresolved.join(", ")));
     }
     report.push_str("\nMissing translations (shown in English until translated)\n");
     for language in languages.iter().filter(resolved).filter(|language| language.code != "en") {
@@ -193,6 +196,20 @@ fn quoted_field(block: &str, field: &str) -> Option<String> {
     Some(rest.get(..end)?.to_string())
 }
 
+/// The `src` directory of every engine crate (`crates/engine`, `crates/engine-core`, ...).
+fn engine_source_dirs(root: &Path) -> Result<Vec<PathBuf>, String> {
+    let crates = root.join("crates");
+    let entries = fs::read_dir(&crates).map_err(|e| format!("{}: {e}", crates.display()))?;
+    let mut dirs: Vec<PathBuf> = entries
+        .flatten()
+        .filter(|e| e.file_name().to_str().is_some_and(|n| n == "engine" || n.starts_with("engine-")))
+        .map(|e| e.path().join("src"))
+        .filter(|p| p.is_dir())
+        .collect();
+    dirs.sort();
+    Ok(dirs)
+}
+
 fn source_files(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
     let mut files = Vec::new();
     let mut stack = vec![root.to_path_buf()];
@@ -227,16 +244,20 @@ fn tl_keys(sources: &[(PathBuf, String)]) -> BTreeSet<Key> {
         }
         let code = without_test_modules(source);
         let mut rest = code.as_str();
-        while let Some(at) = rest.find("tl!(\"") {
-            rest = rest.get(at + 5..).unwrap_or("");
+        while let Some(at) = rest.find("tl!(") {
+            rest = rest.get(at + 4..).unwrap_or("").trim_start();
+            let Some(literal) = rest.strip_prefix('"') else { continue };
+            rest = literal;
             let bytes = rest.as_bytes();
             let mut end = 0;
-            while end < bytes.len() && !(bytes[end] == b'"' && (end == 0 || bytes[end - 1] != b'\\')) {
+            let mut escaped = false;
+            while end < bytes.len() && (bytes[end] != b'"' || escaped) {
+                escaped = bytes[end] == b'\\' && !escaped;
                 end += 1;
             }
             if let Some(raw) = rest.get(..end) {
                 let source = unescape_rust_string(raw);
-                if rest.get(end + 1..end + 2) == Some(")") {
+                if rest.get(end + 1..).is_some_and(|after| after.trim_start().starts_with(')')) {
                     keys.insert(Key { context: String::new(), source });
                 }
             }
@@ -488,7 +509,9 @@ fn quoted_strings(source: &str) -> Vec<String> {
         rest = rest.get(at + 1..).unwrap_or("");
         let bytes = rest.as_bytes();
         let mut end = 0;
-        while end < bytes.len() && !(bytes[end] == b'"' && (end == 0 || bytes[end - 1] != b'\\')) {
+        let mut escaped = false;
+        while end < bytes.len() && (bytes[end] != b'"' || escaped) {
+            escaped = bytes[end] == b'\\' && !escaped;
             end += 1;
         }
         if let Some(raw) = rest.get(..end) {
@@ -503,11 +526,19 @@ fn unescape_rust_string(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
     let mut chars = raw.chars();
     while let Some(ch) = chars.next() {
+        // Rust normalizes physical CRLF pairs before interpreting escapes.
+        if ch == '\r' && chars.as_str().starts_with('\n') {
+            continue;
+        }
         if ch != '\\' {
             out.push(ch);
             continue;
         }
         match chars.next() {
+            // Rust normalizes CRLF source lines before removing string continuations.
+            Some(ch) if ch == '\n' || (ch == '\r' && chars.as_str().starts_with('\n')) => {
+                chars = chars.as_str().trim_start_matches(['\t', '\n', '\r', ' ']).chars();
+            }
             Some('n') => out.push('\n'),
             Some('r') => out.push('\r'),
             Some('t') => out.push('\t'),
@@ -560,7 +591,7 @@ mod tests {
              fr               1/3         33.33%      0\n\
              zh               3/3        100.00%      1\n\
              \n\
-             Registered without a patronusphoto.tsv in the checkout (shown in English, not counted): de\n\
+             Registered without a photocraft.tsv in the checkout (shown in English, not counted): de\n\
              \n\
              Missing translations (shown in English until translated)\n\
              fr: 2 missing\n\
@@ -625,6 +656,114 @@ mod tests {
             assert!(keys.contains(&Key { context: String::new(), source: "production key".into() }));
             assert!(!keys.contains(&Key { context: String::new(), source: "test fixture key".into() }));
         }
+    }
+
+    #[test]
+    fn literal_translation_keys_allow_formatting_whitespace() {
+        for newline in ["\n", "\r\n"] {
+            let source = format!("tl!({newline}    \"multiline key\"{newline}); tl!( \t\"inline key\" \t); tl!(\"compact key\");");
+            let sources = vec![(PathBuf::from("ui.rs"), source)];
+            let keys = tl_keys(&sources);
+            assert_eq!(
+                keys,
+                ["multiline key", "inline key", "compact key"].into_iter().map(|source| Key { context: String::new(), source: source.into() }).collect()
+            );
+        }
+        let sources = vec![(PathBuf::from("ui.rs"), r#"tl!(dynamic); tl!("prefix".to_string()); tl!("first", "second"); tl!("key" + suffix);"#.into())];
+        assert!(tl_keys(&sources).is_empty());
+    }
+
+    #[test]
+    fn gathers_multiline_tooltips_used_by_the_ui() {
+        let source = r#"
+            tl!(
+                "Drag the pin to move the band, or its ring to change its blur. Drag the solid lines to widen the sharp band, the dashed lines to set the transition, and the dots to turn it."
+            );
+            tl!(
+                "How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with."
+            );
+            tl!(
+                "The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it."
+            );
+            tl!(
+                "Drag on the image to add a constraint; Shift for horizontal/vertical; right-click a constraint to change or delete it."
+            );
+            tl!(
+                "The layers need {needed} of GPU memory and may hold {budget}, so edits that redraw the whole document do it on the CPU. Click to set GPU Memory."
+            );
+            tl!(
+                "WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it."
+            );
+            tl!(
+                "AI apps such as Claude can open, edit and save documents in this window while ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect."
+            );
+            tl!(
+                "Patronus Photo found your keyboard shortcut set {set} from another image editor on this computer: {n} of its shortcuts differ from Patronus Photo's. Import it?"
+            );
+        "#;
+        let expected: BTreeSet<Key> = quoted_strings(source).into_iter().map(|source| Key { context: String::new(), source }).collect();
+        assert_eq!(expected.len(), 8);
+        let keys = tl_keys(&[(PathBuf::from("ui.rs"), source.into())]);
+        assert_eq!(keys, expected);
+        let languages = [Language { code: "en".into() }, Language { code: "fr".into() }];
+        let report = format_report(&languages, &keys, &BTreeMap::from([("fr".into(), BTreeSet::new())]), &BTreeMap::new());
+        assert_eq!(report.lines().find(|line| line.starts_with("fr ")).and_then(|line| line.split_whitespace().nth(1)), Some("0/8"));
+        assert!(report.contains("fr: 8 missing\n"));
+        for key in &expected {
+            assert!(report.contains(&format!("    {}\n", key.source)), "{}", key.source);
+        }
+    }
+
+    #[test]
+    fn continued_literal_keys_match_rust_string_values() {
+        let expected = "Open \
+                        image";
+        assert_eq!(expected, "Open image");
+        for newline in ["\n", "\r\n"] {
+            let source = format!("tl!({newline}    \"Open \\{newline}  \t{newline}    image\"{newline});");
+            assert_eq!(tl_keys(&[(PathBuf::from("ui.rs"), source)]), BTreeSet::from([Key { context: String::new(), source: expected.into() }]));
+        }
+    }
+
+    #[test]
+    fn continuations_preserve_other_newlines_and_non_ascii_whitespace() {
+        for (raw, expected) in [
+            (r"Open \n image", "Open \n image"),
+            ("Open \n    image", "Open \n    image"),
+            ("Open \\\\\n    image", "Open \\\n    image"),
+            ("Open \\\n  \u{a0}image", "Open \u{a0}image"),
+        ] {
+            let source = format!("tl!(\n    \"{raw}\"\n);");
+            assert_eq!(tl_keys(&[(PathBuf::from("ui.rs"), source)]), BTreeSet::from([Key { context: String::new(), source: expected.into() }]), "{raw:?}");
+        }
+    }
+
+    #[test]
+    fn literal_boundaries_distinguish_escaped_quotes_and_trailing_backslashes() {
+        for (literal, expected) in [(r#""Folder\\""#, "Folder\\"), (r#""Say \"Open\".""#, "Say \"Open\"."), (r#""Folder\\\\""#, "Folder\\\\")] {
+            assert_eq!(quoted_strings(literal), vec![expected]);
+            for padding in ["", "\n    "] {
+                let source = format!("tl!({padding}{literal}{padding}); tl!(\"next\");");
+                let expected = [expected, "next"].into_iter().map(|source| Key { context: String::new(), source: source.into() }).collect();
+                assert_eq!(tl_keys(&[(PathBuf::from("ui.rs"), source)]), expected);
+            }
+        }
+    }
+
+    #[test]
+    fn physical_crlf_keys_match_rust_string_values() {
+        let expected = "A\
+                        B
+C";
+        assert_eq!(expected, "AB\nC");
+        for newline in ["\n", "\r\n"] {
+            let source = format!("tl!(\n    \"A\\{newline}  B{newline}C\"\n);");
+            assert_eq!(tl_keys(&[(PathBuf::from("ui.rs"), source)]), BTreeSet::from([Key { context: String::new(), source: expected.into() }]));
+            let source = format!("tl!(\"A{newline}B\");");
+            assert_eq!(tl_keys(&[(PathBuf::from("ui.rs"), source)]), BTreeSet::from([Key { context: String::new(), source: "A\nB".into() }]));
+        }
+        let source = r#"tl!("A\r\nB");"#;
+        assert_eq!(tl_keys(&[(PathBuf::from("ui.rs"), source.into())]), BTreeSet::from([Key { context: String::new(), source: "A\r\nB".into() }]));
     }
 
     #[test]

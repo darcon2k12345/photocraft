@@ -13,6 +13,7 @@ mod gpu_tests {
 
     use patronusphoto_automation::workspace::AuthorizedWorkspace;
     use patronusphoto_automation::{GpuRenderer, Headless};
+    use patronusphoto_engine::color_cmds::ColorExt;
 
     fn make_test_doc(w: u32, h: u32, depth: SampleType) -> Document {
         let mut doc = Document::with_background("test_doc", Size::new(w, h), ColorMode::Rgb, depth, Color::WHITE);
@@ -281,5 +282,31 @@ mod gpu_tests {
         });
         assert!(res.is_ok(), "bounded staging readback must succeed: {res:?}");
         assert_eq!(received_rows, 128);
+    }
+
+    /// A renderer whose GPU request timed out keeps that request's thread, and dropping the renderer
+    /// waits for it. Without that wait, a test that took the "no GPU adapter" path still passed and
+    /// then crashed with SIGSEGV as the process exited under the thread (#9824).
+    #[test]
+    fn a_renderer_whose_request_timed_out_waits_for_it_when_dropped() {
+        use patronusphoto_gpu::context::NativeContextOptions;
+
+        let options = NativeContextOptions { timeout: Some(std::time::Duration::ZERO), ..Default::default() };
+        let mut gpu_renderer = GpuRenderer::with_options(options);
+        let doc = make_test_doc(16, 16, SampleType::U8);
+        let res = gpu_renderer.render_bands(&doc, doc.bounds(), 16, &patronusphoto_raster::Interrupt::NONE, &mut |_| Ok::<(), patronusphoto_io::IoError>(()));
+        match &res {
+            Err(patronusphoto_io::RenderError::Unavailable(msg)) if msg.contains("timed out") => {}
+            // The driver answered before the caller even waited: there is no timed-out request.
+            Ok(()) | Err(patronusphoto_io::RenderError::Unavailable(_)) => {
+                eprintln!("SKIPPED: the GPU request did not time out ({res:?})");
+                return;
+            }
+            Err(e) => panic!("unexpected render error: {e:?}"),
+        }
+        let init = gpu_renderer.abandoned_init().cloned().expect("a timed-out renderer keeps its initialization thread");
+
+        drop(gpu_renderer);
+        assert!(init.is_finished(), "the drop returned with the request still inside the driver");
     }
 }

@@ -1,5 +1,6 @@
 //! Re-develop completion must follow the replacement document across intervening tab changes.
 
+use patronusphoto_engine::color_cmds::ColorExt;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -59,6 +60,11 @@ fn identity_app() -> (Box<PatronusPhotoApp>, RawOpen, Control) {
         demosaic: Default::default(),
         decoded: None,
         crop: None,
+        initial_auto: None,
+        marks: Default::default(),
+        read_marks: Default::default(),
+        trash: false,
+        original_from_sidecar: false,
     };
     let mut app = PatronusPhotoApp::new(session, crate::Services::default());
     app.sync_views();
