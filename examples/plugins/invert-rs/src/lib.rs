@@ -11,12 +11,12 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 }
 
 const MANIFEST: &str = r#"{
-  "id": "org.photocraft.example.invert",
+  "id": "org.patronusphoto.example.invert",
   "name": "Invert (WebAssembly)",
   "version": "1.0.0",
   "kind": "filter",
-  "author": "PhotoCraft contributors",
-  "description": "Inverts the colour channels; an example of the PhotoCraft plug-in ABI.",
+  "author": "Patronus Photo contributors",
+  "description": "Inverts the colour channels; an example of the Patronus Photo plug-in ABI.",
   "params": {}
 }"#;
 

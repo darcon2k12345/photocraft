@@ -3,7 +3,7 @@
 Patronus Photo uses the same Rust catalog implementation in the native egui shell and the
 WebAssembly build: the `craft-i18n` crate (craft-libs) over the catalogs of
 [storytold/craft-i18n](https://github.com/storytold/craft-i18n), shared by the Crafting Apps.
-English source strings are lookup keys. UTF-8 TSV catalogs (`locales/<code>/patronusphoto.tsv`, over
+English source strings are lookup keys. UTF-8 TSV catalogs (`locales/<code>/photocraft.tsv`, over
 the shared `common.tsv`) supply plain, contextual, command-ID and plural translations; missing
 entries fall back to English. The build embeds them from the checkout `CRAFT_I18N_DIR` names, at
 the commit in `craft-i18n.rev`; without it Patronus Photo builds and runs in English only.
@@ -129,8 +129,8 @@ implemented.
 
 ## Right-to-left languages
 
-Arabic, Hebrew, Persian, Urdu and the other right-to-left languages listed in
-`i18n::dir_for_code` mirror the window's chrome when chosen: the menu bar starts at the right
+Arabic, Hebrew, Persian, Urdu and the other right-to-left languages identified by
+`Lang::dir` mirror the window's chrome when chosen: the menu bar starts at the right
 with File, the toolbox docks on the right and the panel dock and its rail on the left, and the
 title, options and status bars read from the right (`crates/ui-egui/src/direction.rs`). The
 direction follows the language code, so a catalog needs no extra setting.
@@ -168,7 +168,7 @@ detection remain separate outstanding work. Switching catalogs does not supply m
 
 Translations live in craft-i18n, not here (its `docs/integration.md`). A Patronus Photo PR that adds
 or changes interface text adds the English only; translators add the other languages to
-`locales/<code>/patronusphoto.tsv` in craft-i18n PRs, and they show here once `craft-i18n.rev` moves
+`locales/<code>/photocraft.tsv` in craft-i18n PRs, and they show here once `craft-i18n.rev` moves
 to a commit that has them. A missing translation never fails a build or a release: the string shows
 in English. A few tests check named rows of the pinned catalogs (Hindi's Camera Raw row, for
 one), so moving `craft-i18n.rev` to a commit that drops such a row fails that test until it is
@@ -178,7 +178,7 @@ updated.
    characters and the trailing `…` on dialog commands (an `@id` row without them is skipped and
    the label's translation shows). Use `@id` to disambiguate a command label and `@plural` for
    count-sensitive text, one form per CLDR category. Keep product names such as Patronus Photo.
-2. A new language: craft-i18n gets `locales/<code>/patronusphoto.tsv` with its `@id language.name`
+2. A new language: craft-i18n gets `locales/<code>/photocraft.tsv` with its `@id language.name`
    row, then Patronus Photo registers its code in `i18n::LANGUAGES`.
 3. Set `complete_menus` once `cargo xtask i18n-report` lists nothing missing for the language.
 

@@ -12,8 +12,11 @@ patronusphoto-geom = { workspace = true }
 patronusphoto-color = { workspace = true }
 patronusphoto-raster = { workspace = true }
 patronusphoto-doc = { workspace = true }
+# The RAW Develop pipeline a RAW Develop adjustment layer runs (#1755).
+patronusphoto-algo = { workspace = true }
 patronusphoto-vector = { workspace = true }
 craft-cms = { workspace = true }
+flate2 = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rayon = { workspace = true }

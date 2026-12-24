@@ -8,6 +8,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+craft-tracked = { workspace = true, features = ["serde"] }
+craft-ui-macros = { workspace = true }
 patronusphoto-geom = { workspace = true }
 patronusphoto-color = { workspace = true }
 patronusphoto-raster = { workspace = true }

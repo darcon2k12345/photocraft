@@ -72,12 +72,14 @@ pub fn msi_installs(app: &App) -> Vec<MsiInstall> {
 /// launcher chose the folder.
 fn install_dir(app: &App) -> Option<PathBuf> {
     // Per machine the package writes this under HKEY_LOCAL_MACHINE, per user under HKEY_CURRENT_USER.
-    [(HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY), (HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY), (HKEY_CURRENT_USER, 0)].into_iter().find_map(|(hive, flags)| {
-        app.names().find_map(|name| {
-            let key = RegKey::predef(hive).open_subkey_with_flags(format!(r"SOFTWARE\{name}"), KEY_READ | flags).ok()?;
-            key.get_value::<String, _>("InstallDir").ok().filter(|d| !d.is_empty()).map(PathBuf::from)
-        })
-    })
+    [(HKEY_LOCAL_MACHINE, KEY_WOW64_64KEY), (HKEY_LOCAL_MACHINE, KEY_WOW64_32KEY), (HKEY_CURRENT_USER, 0)].into_iter().find_map(
+        |(hive, flags)| {
+            app.names().find_map(|name| {
+                let key = RegKey::predef(hive).open_subkey_with_flags(format!(r"SOFTWARE\{name}"), KEY_READ | flags).ok()?;
+                key.get_value::<String, _>("InstallDir").ok().filter(|d| !d.is_empty()).map(PathBuf::from)
+            })
+        },
+    )
 }
 
 /// The `InstallLocation` of the package's own `Craft.<id>` uninstall entry in `root`. Its display
@@ -90,7 +92,7 @@ fn craft_entry_location(root: &RegKey, flags: u32, app: &App) -> Option<String> 
     })
 }
 
-/// The app's exe: from `App Paths`, the install folder, or Program Files.
+/// The app's exe: from `App Paths`, the install folder, Program Files, or per-user default folders.
 fn exe_path(app: &App, location: Option<PathBuf>) -> Option<PathBuf> {
     for stem in app.stems() {
         let app_paths = format!(r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{stem}.exe");
@@ -111,8 +113,17 @@ fn exe_path(app: &App, location: Option<PathBuf>) -> Option<PathBuf> {
             roots.push(PathBuf::from(pf));
         }
     }
-    let per_user = super::per_user_candidates(app, crate::folders::data_local_dir().as_deref());
-    exe_candidates(app, location.as_deref(), &roots).into_iter().chain(per_user).find(|p| p.exists())
+    let mut candidates = exe_candidates(app, location.as_deref(), &roots);
+    if let Some(local) = crate::folders::data_local_dir() {
+        for name in app.names() {
+            for dir in crate::msi_migrate::default_folders(&local, name) {
+                for stem in app.stems() {
+                    candidates.push(dir.join(format!("{stem}.exe")));
+                }
+            }
+        }
+    }
+    candidates.into_iter().find(|p| p.exists())
 }
 
 /// The newest MSI install of `app` registered with the Windows Installer, if any.

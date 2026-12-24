@@ -14,6 +14,7 @@ use crate::state::{Tool, ToolOptions};
 
 fn bar(tool: Tool) -> Harness<'static, Box<PatronusPhotoApp>> {
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), crate::Services::default());
+    app.use_en_us_number_region_in_raw_ui();
     app.run("file.new", json!({"width": 80, "height": 80})).unwrap();
     app.ui.tool = tool;
     crate::theme::install_fonts(app.ctx());
@@ -52,7 +53,7 @@ fn type_into(h: &mut Harness<'static, Box<PatronusPhotoApp>>, name: &str, text: 
 #[test]
 fn options_bar_fields_that_alert_past_their_range() {
     type Read = fn(&PatronusPhotoApp) -> f32;
-    let o = |a: &PatronusPhotoApp| -> ToolOptions { a.ui.tool_options.clone() };
+    let o = |a: &PatronusPhotoApp| -> ToolOptions { (*a.ui.tool_options).clone() };
     let _ = o;
     // (tool, field, typed, kept, alerts)
     let rows: [(Tool, &str, &str, f32, bool, Read); 11] = [
@@ -60,7 +61,8 @@ fn options_bar_fields_that_alert_past_their_range() {
         (Tool::BackgroundEraser, "Tolerance", "150", 100.0, true, |a| a.ui.tool_options.bg_tolerance),
         (Tool::BackgroundEraser, "Angle", "400", 180.0, true, |a| a.session.tools.brush.angle),
         (Tool::BackgroundEraser, "Angle", "-200", -180.0, true, |a| a.session.tools.brush.angle),
-        (Tool::MagicEraser, "Tolerance", "300", 255.0, false, |a| a.ui.tool_options.tolerance),
+        // Alerts since #12019 (measured; it was kept silent when the bar moved to the framework).
+        (Tool::MagicEraser, "Tolerance", "300", 255.0, true, |a| a.ui.tool_options.tolerance),
         (Tool::Sponge, "Flow", "150", 100.0, true, |a| a.ui.tool_options.sponge_flow),
         (Tool::Blur, "Strength", "0", 1.0, true, |a| a.ui.tool_options.strength),
         (Tool::Sharpen, "Strength", "0", 1.0, true, |a| a.ui.tool_options.strength),
