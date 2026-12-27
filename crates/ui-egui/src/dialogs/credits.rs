@@ -1,9 +1,8 @@
-//! The About window's data: every contributor (GitHub login always; display and real names only with recorded
-//! consent) and the AI models that helped. build.rs bakes the tables into the binary from
-//! contributors/contributors.json; nothing is read at run time. The framework's `AboutDialog` draws them.
+//! The About window's data. The framework's `AboutDialog` draws it as a single About page without
+//! the Contributors or AI Models tabs.
 
 use craft::ui::dialog::DialogId;
-use craft::ui::patterns::form_dialogs::{AboutInfo, AboutLink, AboutTab, Contributor as CreditedPerson, Credits, HostedAbout, HostedReport, ModelCredit};
+use craft::ui::patterns::form_dialogs::{AboutInfo, AboutLink, AboutPages, AboutTab, Credits, HostedAbout, HostedReport};
 
 use crate::PatronusPhotoApp;
 
@@ -53,28 +52,9 @@ pub struct Model {
 
 include!(concat!(env!("OUT_DIR"), "/credits.rs"));
 
-/// The framework's credits rows, built from the baked tables.
+/// Empty credits: Patronus Photo's About dialog shows only the About page, without Contributors or AI Models.
 pub fn credits() -> Credits {
-    let people: Vec<CreditedPerson> = CONTRIBUTORS
-        .iter()
-        .map(|c| {
-            let mut person = CreditedPerson::new(c.login)
-                .counts(c.prs, c.commits)
-                .lines(c.lines_added, c.lines_deleted)
-                .binary(c.binary_added, c.binary_deleted)
-                .active(c.first_commit, c.last_commit);
-            if let Some(name) = c.display_name {
-                person = person.display_name(name);
-            }
-            if let Some(name) = c.real_name {
-                person = person.real_name(name);
-            }
-            person
-        })
-        .collect();
-    let models: Vec<ModelCredit> =
-        MODELS.iter().map(|m| ModelCredit::new(m.company, m.model, m.version).work(m.commits, m.lines_added, m.lines_deleted)).collect();
-    Credits::new(people, models, TOTAL_COMMITS)
+    Credits::new(Vec::new(), Vec::new(), 0)
 }
 
 /// The About tab's contents: name, blurb, version and the support button.
@@ -94,9 +74,9 @@ fn nightly_about_version(version: &str, commit: Option<&str>) -> String {
     format!("{version}\nCommit: {}", commit.filter(|value| !value.is_empty()).unwrap_or("unavailable"))
 }
 
-/// Opens the About dialog on `tab`.
-pub fn open_about(app: &mut PatronusPhotoApp, tab: AboutTab) -> DialogId {
-    let dialog = HostedAbout::new(about_info(app), credits()).tab(tab);
+/// Opens the About dialog as a single About page (without Contributors or AI Models tabs).
+pub fn open_about(app: &mut PatronusPhotoApp, _tab: AboutTab) -> DialogId {
+    let dialog = HostedAbout::new(about_info(app), credits()).pages(AboutPages::Single);
     app.framework.dialogs.open(dialog)
 }
 
@@ -155,5 +135,22 @@ mod nightly_about_tests {
         assert_eq!(nightly_about_version(version, Some(commit)), format!("{version}\nCommit: {commit}"));
         assert_eq!(nightly_about_version(version, None), format!("{version}\nCommit: unavailable"));
         assert_eq!(nightly_about_version(version, Some("")), format!("{version}\nCommit: unavailable"));
+    }
+
+    #[test]
+    fn about_dialog_omits_ai_models_and_contributors() {
+        use egui_kittest::kittest::Queryable;
+        let data = credits();
+        assert!(data.models.is_empty(), "AI model credits must be omitted");
+        assert!(data.contributors.is_empty(), "Contributor credits must be omitted");
+
+        let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), Default::default());
+        open_about(&mut app, AboutTab::Models);
+        let mut h = crate::shortcut_dispatch::tests::app_harness(app);
+        h.run_steps(4);
+        assert!(h.query_all_by_label("Request Support").next().is_some(), "About page still shows Request Support");
+        assert!(h.query_all_by_label("Models").next().is_none(), "Models tab must not be shown");
+        assert!(h.query_all_by_label("AI Models").next().is_none(), "AI Models tab must not be shown");
+        assert!(h.query_all_by_label("Contributors").next().is_none(), "Contributors tab must not be shown");
     }
 }
