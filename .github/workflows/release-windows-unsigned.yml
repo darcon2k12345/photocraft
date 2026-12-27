@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   windows:
-    timeout-minutes: 90
+    timeout-minutes: 180
     runs-on: windows-latest
     env:
       TAG: ${{ inputs.tag }}
