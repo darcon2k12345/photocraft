@@ -5,7 +5,7 @@ order: 10
 verified: 0.8.2
 ---
 
-The easiest way is the [Patronus Photo page on getartcraft.com](https://getartcraft.com/apps/photocraft). You can also install it with [ArtCraft Launcher](https://getartcraft.com/docs/craft-launcher/guides/install-and-update-apps), which lists Patronus Photo. For a specific build or file format, take it from the [latest release](https://github.com/storytold/photocraft/releases/latest) on GitHub. In the file names below, `<version>` stands for the version number, for example `0.8.2`.
+The easiest way is the [Patronus Photo page on getartcraft.com](https://getartcraft.com/apps/patronusphoto). You can also install it with [ArtCraft Launcher](https://getartcraft.com/docs/craft-launcher/guides/install-and-update-apps), which lists Patronus Photo. For a specific build or file format, take it from the [latest release](https://github.com/storytold/photocraft/releases/latest) on GitHub. In the file names below, `<version>` stands for the version number, for example `0.8.2`.
 
 ## Windows
 
@@ -48,7 +48,7 @@ On a Wayland session, files dropped on the Patronus Photo window do not open yet
 
 ## FreeBSD and the web
 
-FreeBSD 14 (x86_64) has a tarball, `patronusphoto-<version>-freebsd-x86_64.tar.gz`, laid out like `/usr/local`. The web version comes as `patronusphoto-web-<version>.zip`, a static site you host on any web server. It runs in a modern browser.
+FreeBSD 15.1 or later (x86_64) has a prebuilt tarball, `patronusphoto-<version>-freebsd-x86_64.tar.gz`, laid out like `/usr/local`. The web version comes as `patronusphoto-web-<version>.zip`, a static site you host on any web server. It runs in a modern browser.
 
 ## Check your download
 

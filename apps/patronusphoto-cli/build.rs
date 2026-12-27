@@ -1,15 +1,21 @@
-//! Windows only: embed the app icon and version info (VERSIONINFO) into `patronusphoto-cli.exe`.
+//! Records the checkout's git commit for `--version` (`git_checkout.rs`, every target), and on
+//! Windows only embeds the app icon and version info (VERSIONINFO) into `patronusphoto-cli.exe`.
 //!
-//! On every other target this does nothing, even when `PATRONUSPHOTO_REQUIRE_WINRES` is set. A
+//! On every other target the Windows part does nothing, even when `PATRONUSPHOTO_REQUIRE_WINRES` is set. A
 //! missing resource compiler is a warning, so a cross-compile from macOS or Linux still links,
 //! unless `PATRONUSPHOTO_REQUIRE_WINRES=1` (set by the release packaging script) turns it into a
 //! build error.
+
+#[path = "../patronusphoto/git_checkout.rs"]
+mod git_checkout;
 
 /// Embeds the Windows resources and delay-loads the print-only system DLLs (#8272).
 fn main() -> std::io::Result<()> {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../assets/app-icon/patronusphoto.ico");
     println!("cargo:rerun-if-env-changed=PATRONUSPHOTO_REQUIRE_WINRES");
+    println!("cargo:rerun-if-changed=../patronusphoto/git_checkout.rs");
+    git_checkout::emit();
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return Ok(());
     }
@@ -31,7 +37,7 @@ fn main() -> std::io::Result<()> {
         .set("ProductName", "Patronus Photo")
         .set("FileDescription", "Patronus Photo command-line interface")
         .set("CompanyName", "Patronus")
-        .set("LegalCopyright", "Copyright (c) the PhotoCraft authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Patronus Photo authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "patronusphoto-cli.exe")
         .set("InternalName", "patronusphoto-cli");
     if let Err(err) = res.compile() {

@@ -23,8 +23,13 @@ pub fn open_bytes(name: &str, bytes: &[u8]) -> Result<Opened, AutomationError> {
 
 /// Decode a document that was read through a filesystem capability with custom import options.
 pub fn open_bytes_with_options(name: &str, bytes: &[u8], opts: &patronusphoto_io::ImportOptions) -> Result<Opened, AutomationError> {
-    if Path::new(name).extension().is_some_and(|extension| extension.eq_ignore_ascii_case(patronusphoto_format::EXTENSION)) {
-        let document = patronusphoto_format::load_from_bytes(bytes)?;
+    let path = Path::new(name);
+    if path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case(patronusphoto_format::EXTENSION)) {
+        let mut document = patronusphoto_format::load_from_bytes(bytes)?;
+        // Match local opens even when the bundle was renamed after it was saved.
+        if let Some(file) = path.file_name().and_then(|file| file.to_str()) {
+            document.name = file.to_owned();
+        }
         return Ok(Opened { warnings: patronusphoto_io::open_warnings(&document), document, source_read_only: false });
     }
     let r = patronusphoto_io::import_with_options(name, bytes, opts)?;
@@ -66,6 +71,7 @@ pub fn previews(doc: &Document) -> SaveOptions {
     SaveOptions {
         thumbnail: Some(patronusphoto_compose::thumbnail(doc, 256)),
         composite: Some(patronusphoto_compose::thumbnail(doc, 1024)),
+        preview_icc: Some(std::sync::Arc::new(patronusphoto_io::pcraft_full_composite_icc(doc))),
         ..Default::default()
     }
 }
@@ -75,6 +81,9 @@ pub fn previews(doc: &Document) -> SaveOptions {
 /// read while they were rendered: the previews may then hold placeholder pixels, and the
 /// bundle's own scratch checks only cover reads made after it starts.
 fn native_options(doc: &Document, opts: &ExportOptions) -> Result<SaveOptions, AutomationError> {
+    if opts.strip_exif {
+        return Err(patronusphoto_io::IoError::Unsupported("EXIF removal requires a flat raster output format".into()).into());
+    }
     doc.scratch_health().map_err(AutomationError::Io)?;
     let generation = patronusphoto_raster::spill::read_error_generation();
     let mut out = previews(doc);
@@ -150,7 +159,11 @@ pub fn save_with_renderer_keeping(
         .or_else(|| path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()))
         .ok_or_else(|| AutomationError::BadRequest(format!("cannot tell the format of `{}`; pass a format", path.display())))?;
     if ext == patronusphoto_format::EXTENSION {
-        let named = named_for_output(doc, &path.to_string_lossy());
+        let mut named = doc.clone();
+        // Native filenames may contain a literal backslash on Unix.
+        if let Some(name) = path.file_name() {
+            named.name = name.to_string_lossy().into_owned();
+        }
         let mut local = PcraftWriter::new();
         let w = writer.unwrap_or(&mut local);
         w.save_path(&named, path, &native_options(&named, opts)?)?;

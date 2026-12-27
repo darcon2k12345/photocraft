@@ -20,134 +20,134 @@
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Patronus Photo.PhotoshopDocument\\shell\\open\\command",
+      "Software\\Classes\\PatronusPhoto.PhotoshopDocument\\shell\\open\\command",
       "",
       "\"[#PatronusPhotoExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Patronus Photo.Image\\shell\\open\\command",
+      "Software\\Classes\\PatronusPhoto.Image\\shell\\open\\command",
       "",
       "\"[#PatronusPhotoExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.psd\\OpenWithProgids",
-      "Patronus Photo.PhotoshopDocument",
+      "PatronusPhoto.PhotoshopDocument",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.psb\\OpenWithProgids",
-      "Patronus Photo.PhotoshopDocument",
+      "PatronusPhoto.PhotoshopDocument",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.pdn\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.ora\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.kra\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.krz\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.png\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jpg\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jpeg\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.tif\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.tiff\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.webp\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.gif\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.bmp\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.tga\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.exr\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.hdr\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.avif\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.qoi\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.ico\\OpenWithProgids",
-      "Patronus Photo.Image",
+      "PatronusPhoto.Image",
       ""
     ],
     [

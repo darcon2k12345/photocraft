@@ -15,6 +15,7 @@ use crate::state::Tool;
 /// The Magic Wand's options bar, with a document open, after a few settled frames.
 fn wand_bar() -> Harness<'static, Box<PatronusPhotoApp>> {
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), crate::Services::default());
+    app.use_en_us_number_region_in_raw_ui();
     app.run("file.new", json!({"width": 64, "height": 64})).unwrap();
     app.ui.tool = Tool::MagicWand;
     let mut h = Harness::builder().with_context(app.ctx().clone()).with_size(vec2(1000.0, 60.0)).build_ui_state(

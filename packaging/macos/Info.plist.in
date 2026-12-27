@@ -73,7 +73,7 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the PhotoCraft authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Patronus Photo authors. MIT OR Apache-2.0.</string>
 
   <!-- Patronus Photo's own format. -->
   <key>UTExportedTypeDeclarations</key>
@@ -219,6 +219,8 @@
       <array>
         <string>public.png</string>
         <string>public.jpeg</string>
+        <string>public.heic</string>
+        <string>public.heif</string>
         <string>public.tiff</string>
         <string>org.webmproject.webp</string>
         <string>com.compuserve.gif</string>

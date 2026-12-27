@@ -15,7 +15,7 @@ pub fn persist(app: &mut PatronusPhotoApp, ctx: &egui::Context) {
 }
 
 /// Restore the remembered brush at launch; stored tips load when the preset store attaches
-/// (`Session::attach_preset_store`).
+/// (`PresetStoreExt::attach_preset_store`).
 pub fn restore(app: &mut PatronusPhotoApp) {
     patronusphoto_engine::brush_cmds::restore_brush(&mut app.session);
 }

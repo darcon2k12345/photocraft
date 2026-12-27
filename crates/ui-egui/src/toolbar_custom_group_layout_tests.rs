@@ -5,6 +5,7 @@
 
 use egui::{Key, Modifiers, vec2};
 use egui_kittest::kittest::Queryable;
+use patronusphoto_engine::prefs::SavedPrefsExt;
 use patronusphoto_engine::prefs::{DEFAULT_TOOLBAR, Preferences, ToolbarCustomization};
 use serde_json::{Value, json};
 

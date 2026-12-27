@@ -1,21 +1,21 @@
-# Builds the Windows installer (MSI) and portable zip for PdfCraft on a GitHub-hosted runner and
+# Builds the Windows installer (MSI) and portable zip for Patronus Photo on a GitHub-hosted runner and
 # publishes them, with a SHA256SUMS.txt, as a release in this repository.
 #
-# This is what the launcher (photocraft-launcher / the app's own update check) installs from:
-# assets named photocraft-<version>-windows-x64.msi, each with a checksum.
+# This is what the launcher (patronusphoto-launcher / the app's own update check) installs from:
+# assets named patronusphoto-<version>-windows-x64.msi, each with a checksum.
 #
 # UNSIGNED: packaging/windows/package.ps1 skips code signing when no signing secrets are set, so
 # Windows SmartScreen will warn on first run. Add a signing certificate to sign.ps1's secrets to fix that.
 #
 # Run it by hand: Actions > Release (Windows, unsigned) > Run workflow, giving the release tag.
-# The tag must match the version in Cargo.toml ([workspace.package] version), e.g. v0.23.2.
+# The tag must match the version in Cargo.toml ([workspace.package] version), e.g. v0.24.6.
 name: Release (Windows, unsigned)
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, matching the Cargo.toml version (e.g. v0.23.2). Created if missing."
+        description: "Release tag, matching the Cargo.toml version (e.g. v0.24.6). Created if missing."
         required: true
         type: string
 

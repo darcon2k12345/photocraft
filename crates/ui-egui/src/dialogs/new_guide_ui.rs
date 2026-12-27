@@ -54,9 +54,10 @@ fn edit_dialog(app: &PatronusPhotoApp, guide: Guide) -> HostedNewGuideDialog {
 }
 
 /// Opens New Guide: the last guide's orientation, position and colour (in the current ruler unit), else horizontal at
-/// 0 in Cyan.
+/// 0 with the current guide preference.
 pub fn open(app: &mut PatronusPhotoApp) -> DialogId {
-    let dialog = new_dialog(app, NewGuideValues::new(Axis::X, 0.0, GuideColor::default()));
+    let color = GuideColor::from_rgba(preference_rgba(app));
+    let dialog = new_dialog(app, NewGuideValues::new(Axis::X, 0.0, color));
     app.framework.dialogs.open(dialog)
 }
 
@@ -192,6 +193,12 @@ fn confirm_edit(app: &mut PatronusPhotoApp, guide: &Guide) -> Result<(), String>
 /// The validated draft shown on the canvas, without changing the document or its history.
 pub fn edit_preview<'a>(app: &'a PatronusPhotoApp, doc: &patronusphoto_doc::Document) -> Option<&'a patronusphoto_doc::Guides> {
     crate::guide_edit::preview(app, doc)
+}
+
+/// What the canvas shows of the draft, for its version (`region_versions::canvas`): the draft's guides.
+pub(crate) fn canvas_key(app: &PatronusPhotoApp) -> Option<String> {
+    let doc = &app.session.active()?.doc;
+    edit_preview(app, doc).map(|guides| format!("{guides:?}"))
 }
 
 /// The open New Guide dialog's id (also while Edit Selected Guides is open), for drivers outside the crate.

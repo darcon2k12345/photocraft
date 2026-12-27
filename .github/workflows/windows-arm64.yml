@@ -31,5 +31,5 @@ jobs:
     with:
       app-name: patronusphoto
       app-dir: Patronus Photo
-      install-relative-path: Programs/Patronus/Patronus Photo
+      install-relative-path: Programs/ArtCraft/Patronus Photo
       install-scope: perUser

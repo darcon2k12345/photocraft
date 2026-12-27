@@ -7,7 +7,7 @@
   <project_license>MIT OR Apache-2.0</project_license>
   <name>Patronus Photo</name>
   <summary>Edit photos and layered PSD documents</summary>
-  <developer id="ai.storyteller">
+  <developer id="com.patronus">
     <name>Patronus</name>
   </developer>
   <description>
@@ -27,9 +27,9 @@
   <icon type="stock">com.patronus.patronusphoto</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/darcon2k12345/photocraft</url>
-  <url type="bugtracker">https://github.com/storytold/photocraft/issues</url>
-  <url type="help">https://github.com/storytold/photocraft</url>
-  <url type="contact">https://github.com/darcon2k12345/photocraft/discussions</url>
+  <url type="bugtracker">https://github.com/darcon2k12345/photocraft/issues</url>
+  <url type="help">mailto:support@patronusuk.com</url>
+  <url type="contact">mailto:support@patronusuk.com</url>
   <categories>
     <category>Graphics</category>
     <category>RasterGraphics</category>

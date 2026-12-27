@@ -26,10 +26,16 @@
     #patronusphoto_stopped a { color: #ffffff; }
     #patronusphoto_stopped_detail { color: #b8b8b8; }
   </style>
+  <noscript>
+    <style>#patronusphoto_loading > p { display: none; }</style>
+  </noscript>
 </head>
 <body>
   <canvas id="patronusphoto_canvas"></canvas>
   <div id="patronusphoto_loading">
+    <noscript>
+      <p>Patronus Photo needs JavaScript to run. Allow JavaScript for this site, then <a href="">Reload</a> to start.</p>
+    </noscript>
     <p>Loading Patronus Photo&hellip;</p>
     <p id="patronusphoto_stalled">This is taking longer than usual. If Patronus Photo doesn't start, its files may have failed to
       download or come from a different version of this page. <a href="">Reload</a> to try again; the browser

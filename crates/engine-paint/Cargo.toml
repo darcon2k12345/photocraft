@@ -1,0 +1,31 @@
+[package]
+name = "patronusphoto-engine-paint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+# The painting commands of the engine (patronusphoto#15710): brushes, erasers, retouching, fills,
+# gradients, red eye, samplers, stamps and the Move tool's picking. Built on patronusphoto-engine-core.
+[dependencies]
+patronusphoto-engine-core = { workspace = true }
+craft-cms = { workspace = true }
+patronusphoto-algo = { workspace = true }
+patronusphoto-color = { workspace = true }
+patronusphoto-compose = { workspace = true }
+patronusphoto-doc = { workspace = true }
+patronusphoto-geom = { workspace = true }
+patronusphoto-io = { workspace = true }
+patronusphoto-paint = { workspace = true }
+patronusphoto-raster = { workspace = true }
+patronusphoto-vector = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Core's allocation failpoints, which the brush and fill tests arm.
+[dev-dependencies]
+patronusphoto-engine-core = { workspace = true, features = ["failpoints"] }
+patronusphoto-codecs = { workspace = true }

@@ -40,6 +40,15 @@ pub fn open(app: &mut PatronusPhotoApp, ctx: &egui::Context, url: &str) -> Value
     json!({"url": url})
 }
 
+/// Open a saved local file through the platform `open_url` service (no-op when unset, as on
+/// the web), reporting a failure in the status bar without failing the save.
+pub fn open_file(app: &mut PatronusPhotoApp, path: &str) {
+    let Some(open_url) = app.services.open_url.as_ref() else { return };
+    if let Err(e) = open_url(path) {
+        app.ui.status = e;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,7 +78,7 @@ mod tests {
         open(&mut app, &ctx, SUPPORT);
         assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(SUPPORT));
 
-        // Help menu exposes Request Support and none of the removed GitHub links.
+        // Help menu exposes Request Support and none of the removed GitHub/ArtCraft links.
         let rows = crate::menus::menu_rows(&app);
         let help_ids: Vec<&str> = rows.iter().filter(|r| r.path == ["Help"]).map(|r| r.command.id.as_str()).collect();
         assert!(help_ids.contains(&"help.requestSupport"), "Help menu includes Request Support: {help_ids:?}");

@@ -274,6 +274,21 @@ fn ukrainian_and_arabic_resolve() {
     assert_eq!(ar.dir(), Dir::Rtl);
 }
 
+#[test]
+fn hebrew_and_legacy_iw_resolve_and_direct_rtl() {
+    if !needs_catalogs() {
+        return;
+    }
+    let he = lang("he");
+    assert_eq!(he.name(), "עברית");
+    assert!(he.complete_menus());
+    for tag in ["he", "HE", "he-IL", "he_IL.UTF-8", "he-Hebr-IL", "iw", "iw-IL", "iw_IL.UTF-8"] {
+        assert_eq!(lang_from_tag(tag), Some(he), "{tag}");
+        assert_eq!(Lang::from_pref(tag), he, "{tag}");
+    }
+    assert_eq!(he.dir(), Dir::Rtl);
+}
+
 /// Every Serbian tag Patronus Photo matched to its `sr` catalog reaches `sr-latn`, as a system tag and
 /// as a preference (a saved `sr` included).
 #[test]
@@ -440,7 +455,7 @@ fn bundled_catalogs_are_consistent() {
     // A build that requires the catalogs (`CRAFT_I18N_REQUIRED=1`) must offer every registered
     // language, not only whichever locales the checkout happens to hold.
     for l in LANGUAGES.iter().filter(|l| l.code != "en") {
-        assert!(!app_catalog(l.code).is_empty(), "{}: no patronusphoto.tsv at craft-i18n.rev", l.code);
+        assert!(!app_catalog(l.code).is_empty(), "{}: no photocraft.tsv at craft-i18n.rev", l.code);
         assert!(Lang::from_code(l.code).is_some(), "{}: registered but not offered", l.code);
     }
     let problems = I18N.check_all();

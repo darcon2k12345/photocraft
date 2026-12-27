@@ -1,6 +1,7 @@
 //! #1120: workspace selection/reset must apply useful layouts, including saved layouts.
 
 use patronusphoto_engine::Session;
+use patronusphoto_engine::prefs::SavedPrefsExt;
 use patronusphoto_ui_egui::dock;
 use patronusphoto_ui_egui::{PatronusPhotoApp, menus};
 use serde_json::{Value, json};

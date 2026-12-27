@@ -11,13 +11,13 @@
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Patronus Photo is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <!-- MSI caches this icon using its Id as the filename. Advertised shortcuts to an
-         .exe need an .exe icon identifier (ICE50), even when the source is an ICO. -->
+    <!-- The Add/Remove Programs icon. MSI caches it under %WINDIR%\Installer\{ProductCode}, using
+         its Id as the filename, so no shortcut takes its icon from here (see StartMenuShortcut). -->
     <Icon Id="PatronusPhotoIcon.exe" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="PatronusPhotoIcon.exe" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/darcon2k12345/photocraft" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/darcon2k12345/photocraft/releases" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/darcon2k12345/photocraft/discussions" />
+    <Property Id="ARPHELPLINK" Value="mailto:support@patronusuk.com" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="CraftSuiteFolder" Name="Patronus">
@@ -69,7 +69,12 @@
     <ComponentGroup Id="PatronusPhotoFiles" Directory="INSTALLFOLDER">
       <Component Id="PatronusPhotoApp" Guid="A6DE41B7-A80F-4C59-A17E-BB68065BF67E">
         <File Id="PatronusPhotoExe" Source="$(var.BinDir)\patronusphoto.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Patronus Photo" Description="Patronus Photo image editor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="PatronusPhotoIcon.exe" IconIndex="0" />
+          <!-- A plain shortcut to patronusphoto.exe, with the icon embedded in the exe (apps/patronusphoto/build.rs).
+               An advertised shortcut names the package by its ProductCode and takes its icon from
+               %WINDIR%\Installer\{ProductCode}. Every update is a major upgrade with a new ProductCode,
+               so a copy of it on the desktop or taskbar stopped opening after an update ("The parameter
+               is incorrect"). The exe's path stays the same across updates, so a copy keeps working. -->
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Patronus Photo" Description="Patronus Photo image editor" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
         </File>
 
         <!-- .pcraft: Patronus Photo's own format; Patronus Photo is its default app. -->
@@ -79,30 +84,30 @@
           </Extension>
         </ProgId>
         <!-- PSD/PSB and images: offered under "Open with", never forced as the default. -->
-        <ProgId Id="Patronus Photo.PhotoshopDocument" Description="PSD Document" Icon="PatronusPhotoExe" IconIndex="0" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Patronus Photo.PhotoshopDocument\shell\open\command" Value="&quot;[#PatronusPhotoExe]&quot; &quot;%1&quot;" Type="string" />
-        <ProgId Id="Patronus Photo.Image" Description="Image" Icon="PatronusPhotoExe" IconIndex="0" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Patronus Photo.Image\shell\open\command" Value="&quot;[#PatronusPhotoExe]&quot; &quot;%1&quot;" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.psd\OpenWithProgids" Name="Patronus Photo.PhotoshopDocument" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.psb\OpenWithProgids" Name="Patronus Photo.PhotoshopDocument" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.pdn\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.ora\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.kra\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.krz\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.png\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.jpg\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.jpeg\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.tif\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.tiff\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.webp\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.gif\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.bmp\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.tga\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.exr\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.hdr\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.avif\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.qoi\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.ico\OpenWithProgids" Name="Patronus Photo.Image" Value="" Type="string" />
+        <ProgId Id="PatronusPhoto.PhotoshopDocument" Description="PSD Document" Icon="PatronusPhotoExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PatronusPhoto.PhotoshopDocument\shell\open\command" Value="&quot;[#PatronusPhotoExe]&quot; &quot;%1&quot;" Type="string" />
+        <ProgId Id="PatronusPhoto.Image" Description="Image" Icon="PatronusPhotoExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PatronusPhoto.Image\shell\open\command" Value="&quot;[#PatronusPhotoExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.psd\OpenWithProgids" Name="PatronusPhoto.PhotoshopDocument" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.psb\OpenWithProgids" Name="PatronusPhoto.PhotoshopDocument" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.pdn\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.ora\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.kra\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.krz\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.png\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.jpg\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.jpeg\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.tif\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.tiff\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.webp\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.gif\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.bmp\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.tga\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.exr\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.hdr\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.avif\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.qoi\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.ico\OpenWithProgids" Name="PatronusPhoto.Image" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "patronusphoto"). -->
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\patronusphoto.exe" Name="FriendlyAppName" Value="Patronus Photo" Type="string" />

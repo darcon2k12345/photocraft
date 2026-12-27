@@ -10,6 +10,7 @@ mod layout_doc;
 use egui::{Event, Modifiers, PointerButton, Pos2};
 use egui_kittest::Harness;
 use patronusphoto_doc::{Document, LayerContent, LayerId};
+use patronusphoto_engine::color_cmds::ColorExt;
 use patronusphoto_engine::layer_multi_cmds::{layer_bounds, move_targets, moved};
 use patronusphoto_geom::Rect;
 use patronusphoto_ui_egui::state::Tool;
