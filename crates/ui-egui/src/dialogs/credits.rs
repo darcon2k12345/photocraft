@@ -65,7 +65,7 @@ pub fn about_info(_app: &PatronusPhotoApp) -> AboutInfo {
 fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, commit: Option<&str>) -> AboutInfo {
     let nightly = identity == crate::os_window::LaunchIdentity::NightlyV1;
     let version = if nightly { nightly_about_version(&version, commit) } else { version };
-    AboutInfo::new(crate::os_window::name_for(identity), tl!("Patronus Photo — an open-source, native image editor written in Rust."), version)
+    AboutInfo::new(crate::os_window::name_for(identity), tl!("Patronus Photo — a native image editor written in Rust."), version)
         .community(AboutLink::new(tl!("Request Support"), crate::links::SUPPORT))
         .built_with("egui · wgpu · patronusphoto-engine")
 }
@@ -110,6 +110,8 @@ mod nightly_about_tests {
         let expected = AboutInfo::new("Patronus Photo", "", "0.24.6 (dev build)".to_owned());
         assert_eq!(info.app_name, expected.app_name);
         assert_eq!(info.version, expected.version);
+        let blurb = info.blurb.as_str().to_ascii_lowercase();
+        assert!(!blurb.contains("open-source") && !blurb.contains("open source"), "About blurb must not mention open source: {blurb}");
         assert!(info.links.is_empty(), "About dialog should not include external links: {:?}", info.links);
         let support = info.community.expect("About dialog has Request Support");
         assert_eq!(support.label.as_str(), "Request Support");
