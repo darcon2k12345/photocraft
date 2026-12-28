@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 default-run = "patronusphoto"
-description = "Patronus Photo: an open-source, native image editor"
+description = "Patronus Photo: a native image editor"
 build = "build.rs"
 
 [features]
