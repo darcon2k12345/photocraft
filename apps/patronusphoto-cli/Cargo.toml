@@ -37,6 +37,7 @@ patronusphoto-doc = { workspace = true }
 patronusphoto-engine = { workspace = true }
 patronusphoto-io = { workspace = true, features = ["pdf-editable"] }
 patronusphoto-raster = { workspace = true }
+patronusphoto-text = { workspace = true }
 patronusphoto-format = { path = "../../crates/format" }
 patronusphoto-codecs = { workspace = true }
 clap = { workspace = true }

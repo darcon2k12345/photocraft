@@ -16,7 +16,7 @@ type H = Harness<'static, Box<PatronusPhotoApp>>;
 
 const PRESSURE: &str = "Always use pressure for size";
 const RANGE_ALERT: &str = "An integer between -180 ° and 180 ° is required. Closest value inserted.";
-const INVALID_ALERT: &str = "Invalid numeric entry. An integer between -180 ° and 180 ° is required. Restored last valid value.";
+pub(super) const INVALID_ALERT: &str = "Invalid numeric entry. An integer between -180 ° and 180 ° is required. Restored last valid value.";
 
 fn bar() -> H {
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), crate::Services::default());

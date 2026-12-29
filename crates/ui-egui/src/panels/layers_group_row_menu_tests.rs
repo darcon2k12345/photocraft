@@ -87,6 +87,7 @@ fn select(app: &mut PatronusPhotoApp, id: LayerId) {
 
 fn setup() -> Doc {
     let mut app = PatronusPhotoApp::new(Session::new(), crate::Services::default());
+    crate::layers_panel_nodes::full_layer_menus(&mut app);
     app.run("file.new", json!({"width": 120, "height": 80, "background": "white"})).unwrap();
     painted_layer(&mut app, "Deep");
     app.run("layer.groupLayers", json!({"name": "Nested"})).unwrap();

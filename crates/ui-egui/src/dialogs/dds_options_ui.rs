@@ -44,7 +44,7 @@ pub fn park(app: &mut PatronusPhotoApp, path: String, copy: bool, record: &'stat
 pub fn park_dialog(app: &mut PatronusPhotoApp, path: String, copy: bool, record: &'static str) -> Result<DialogId, String> {
     let doc = app.active_doc_id()?;
     let dialog = HostedFormatOptions::new(app.ctx(), ExportOptionsKind::Dds).initial(FormatOptions::Dds(UiDdsOptions::default()));
-    format_prompts::park(app, ParkedSave { doc, path, copy, record, format: ParkedFormat::Dds }, dialog)
+    format_prompts::park(app, ParkedSave { doc, path, copy, record, picked: record != "file.save", format: ParkedFormat::Dds }, dialog)
 }
 
 /// The codec's compression for the framework's.
@@ -63,7 +63,8 @@ pub(crate) fn finish(app: &mut PatronusPhotoApp, ctx: &egui::Context, save: Park
     let settings = ExportSettings { dds: options, ..save.settings(app) };
     let mut step = save.step();
     record(options, &mut step);
-    let ParkedSave { doc, path, copy, record, .. } = save;
+    let copy = save.copy_now(app);
+    let ParkedSave { doc, path, record, .. } = save;
     app.write_answered_save(ctx, doc, path, &settings, copy, (record, step));
 }
 

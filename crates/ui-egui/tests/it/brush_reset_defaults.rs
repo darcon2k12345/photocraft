@@ -7,6 +7,7 @@ use patronusphoto_ui_egui::{PatronusPhotoApp, Tool};
 use serde_json::{Value, json};
 
 fn app() -> Box<PatronusPhotoApp> {
+    crate::longer_scratch_wait();
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), Default::default());
     app.run("file.new", json!({"width": 200, "height": 200})).unwrap();
     app.sync_views();

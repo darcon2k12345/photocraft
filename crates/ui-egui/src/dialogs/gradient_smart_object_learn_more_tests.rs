@@ -96,7 +96,10 @@ fn learn_more_opens_the_smart_object_help_page_and_closes_the_alert() {
     crate::dialogs::confirm(&mut app, &ctx, id).unwrap();
 
     let opened = opened.lock().unwrap().clone();
-    assert_eq!(opened, vec![crate::links::SUPPORT.to_owned()], "Learn More opens Patronus support email");
+    assert_eq!(opened.len(), 1, "one page opens: {opened:?}");
+    // Patronus Photo's own user guide (docs/user, published under /docs/patronusphoto), its Smart Object page.
+    assert!(opened[0].starts_with("https://getartcraft.com/docs/patronusphoto/"), "{opened:?}");
+    assert!(opened[0].contains("smart-object"), "{opened:?}");
     assert!(app.framework.dialogs.is_empty(), "Learn More closes the alert: {:?}", app.framework.dialogs.open_dialogs());
     assert_eq!(active_content(&app), "Smart Object");
     assert_eq!((past(&app), revision(&app)), (steps, rev), "the document is unchanged");

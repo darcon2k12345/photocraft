@@ -349,7 +349,7 @@ fn text_without_any_font_is_reported_not_silently_dropped() {
     assert!(r.document.layers.is_empty());
     assert!(r.warnings.iter().any(|w| w.contains("font")), "{:?}", r.warnings);
     let (parsed, _) = parse_bounded_inner_with(svg, MAX_RASTER_PIXELS, no_fonts).unwrap();
-    let error = import_parsed_with_limits("t", parsed, MAX_GROUP_DEPTH, None, false, MAX_PIXEL_BYTES, OmissionPolicy::Reject).unwrap_err();
+    let error = import_parsed_with_limits("t", parsed, MAX_GROUP_DEPTH, None, false, MAX_PIXEL_BYTES, Policy::REJECT).unwrap_err();
     assert!(error.to_string().contains("incomplete smart object contents"));
     // A drawing without text never loads or misses fonts.
     let parsed =
@@ -451,9 +451,10 @@ fn a_single_path_clip_becomes_the_groups_vector_mask() {
         .collect();
     let off = ours.chunks(4).zip(theirs.chunks(4)).filter(|(a, b)| a.iter().zip(*b).any(|(x, y)| x.abs_diff(*y) > 48)).count();
     assert!(off < 64, "{off} pixels differ");
-    // The app icon opens cleanly without clip-path warnings.
+    // The report's file: Patronus Photo's own icon opens without the clip-path warning.
     let icon = import_svg("patronusphoto.svg", include_bytes!("../../../../assets/app-icon/patronusphoto.svg")).unwrap();
     assert!(icon.warnings.iter().all(|w| !w.contains("clip-path")), "{:?}", icon.warnings);
+    assert!(icon.document.layers.iter().any(|l| l.vector_mask.is_some()), "its rounded square is a vector mask");
     // Two shapes in the clip: rasterised, and said so.
     let two = br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
             <defs><clipPath id="c"><rect width="20" height="20"/><rect x="30" width="20" height="20"/></clipPath></defs>
@@ -490,6 +491,19 @@ fn percent_encoded_svg_child_text_renders_without_outer_text() {
     })
     .unwrap();
     assert_eq!(ink, [true, true], "glyph ink through ordinary import and bounded rendering");
+}
+
+/// `--no-system-fonts` draws SVG text in the bundled fonts, also in a build without the craft
+/// fonts, whatever family the file names (#27729).
+#[test]
+fn svg_text_is_drawn_with_the_installed_fonts_off() {
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><text x="5" y="32" font-family="Not Installed, sans-serif" font-size="30">HI</text></svg>"#;
+    let imported = on_svg_stack(|| import_parsed("off.svg", parse_with(svg, || font_database(true))?, MAX_GROUP_DEPTH, None, false)).unwrap();
+    assert!(patronusphoto_compose::flatten(&imported.document).px.iter().any(|pixel| pixel[3] > 0.5), "{:?}", imported.warnings);
+    let db = font_database(true);
+    for family in [patronusphoto_text::fonts::DEFAULT_FAMILY, patronusphoto_text::fonts::MONO_FAMILY] {
+        assert!(db.faces().any(|face| face.families.iter().any(|(name, _)| name == family)), "{family}");
+    }
 }
 
 #[test]
@@ -795,7 +809,7 @@ fn strict_conversion_rejects_missing_pixels_but_preserves_shapes_without_caches(
     let parse_strict = |svg: &str| {
         let parsed = parse_bounded(svg.as_bytes(), MAX_RASTER_PIXELS).unwrap();
         assert_eq!(omitted_image_count(parsed.image_usage), 0);
-        import_parsed_with_limits("budget", parsed, MAX_GROUP_DEPTH, None, false, 0, OmissionPolicy::Reject)
+        import_parsed_with_limits("budget", parsed, MAX_GROUP_DEPTH, None, false, 0, Policy::REJECT)
     };
     let error = parse_strict(&mixed).unwrap_err();
     assert!(error.to_string().contains("incomplete smart object contents"));

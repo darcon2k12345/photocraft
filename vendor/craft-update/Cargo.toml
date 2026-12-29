@@ -32,9 +32,9 @@ screen-testing = ["ui", "craft-ui/testing"]
 
 [dependencies]
 egui = { version = "0.37", default-features = false, optional = true }
-craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "0352075f0a8acbd2e88290c6036838079dc6b6ea", version = "0.1.0", optional = true }
-craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "0352075f0a8acbd2e88290c6036838079dc6b6ea", version = "0.1.0", optional = true }
-craft-host = { git = "https://github.com/storytold/craft-libs", rev = "0352075f0a8acbd2e88290c6036838079dc6b6ea", version = "0.1.0", features = ["ui"], optional = true }
+craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "a7a019e1a4b923a2cd3d75f367214e3d56f92c6f", version = "0.1.0", optional = true }
+craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "a7a019e1a4b923a2cd3d75f367214e3d56f92c6f", version = "0.1.0", optional = true }
+craft-host = { git = "https://github.com/storytold/craft-libs", rev = "a7a019e1a4b923a2cd3d75f367214e3d56f92c6f", version = "0.1.0", features = ["ui"], optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 log = "0.4"
@@ -44,7 +44,7 @@ base64 = "0.22"
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast", "pem"] }
 toml = { version = "=1.1.8", default-features = false, features = ["parse", "serde", "std"] }
 ureq = { version = "3.4", default-features = false, features = ["rustls-no-provider", "_ring", "gzip", "platform-verifier"] }
-chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+jiff = { version = "1.1.1", default-features = false, features = ["std"] }
 semver = { version = "1", features = ["serde"] }
 
 [target.'cfg(unix)'.dependencies]

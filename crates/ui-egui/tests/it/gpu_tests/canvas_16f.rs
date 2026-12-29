@@ -200,6 +200,7 @@ fn screens(cases: Vec<ScreenCase<'_>>) -> Option<Vec<Screen>> {
             .wgpu_setup(gpu_canvas::wgpu_setup())
             .build_eframe(move |cc| {
                 PatronusPhotoApp::setup_context(&cc.egui_ctx, Default::default());
+                crate::longer_scratch_wait();
                 let mut app = PatronusPhotoApp::with_context(cc.egui_ctx.clone(), patronusphoto_engine::Session::new(), Default::default());
                 if let Some(rs) = cc.wgpu_render_state.as_ref() {
                     ok2.store(

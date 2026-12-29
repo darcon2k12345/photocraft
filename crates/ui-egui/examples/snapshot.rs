@@ -62,7 +62,17 @@ fn arg(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
+/// `PATRONUSPHOTO_LOCALE=ru` previews the interface in that language: the example is built with the
+/// base crate's `testing` feature, which keeps "auto" from reading the system, so the variable is
+/// given to the test hook as the system's language list.
 fn main() {
+    match std::env::var("PATRONUSPHOTO_LOCALE").ok().map(|tag| tag.trim().to_owned()).filter(|tag| !tag.is_empty()) {
+        Some(tag) => patronusphoto_ui_egui::i18n::with_system_tags(&[tag.as_str()], run),
+        None => run(),
+    }
+}
+
+fn run() {
     let args: Vec<String> = std::env::args().collect();
     let out = arg(&args, "--out").unwrap_or_else(|| "snapshot.png".into());
     let (w, h) = arg(&args, "--size")
@@ -116,7 +126,7 @@ fn main() {
             services.xwayland_command = wayland_notice.then(|| "WAYLAND_DISPLAY= patronusphoto".into());
             let mut app = PatronusPhotoApp::with_context(cc.egui_ctx.clone(), patronusphoto_engine::Session::new(), services);
             if update_notice {
-                patronusphoto_ui_egui::updates_ui::preview_release(&mut app, "99.0.0", "https://github.com/darcon2k12345/photocraft/releases/tag/v99.0.0");
+                patronusphoto_ui_egui::updates_ui::preview_release(&mut app, "99.0.0", "https://github.com/storytold/photocraft/releases/tag/v99.0.0");
             }
             app.background_jobs = background_jobs;
             // `--safe-gpu`: the CPU canvas, as the desktop app's `--safe-gpu` launch.

@@ -86,7 +86,9 @@ pub(crate) fn place_pattern(tile: Arc<Tile>, fill: &Fill, bounds: (f64, f64, f64
 /// painted from the document's patterns: the pixels a shape layer's cache holds.
 pub fn render_shape(doc: &Document, shape: &ShapeLayer, format: PixelFormat, clip: Rect) -> Surface {
     let (space, canvas) = (PatternSpace::of(doc), doc.bounds());
-    patronusphoto_vector::render_shape_with(shape, format, clip, &|fill, bounds| pattern_paint(&doc.patterns, space, fill, bounds, canvas))
+    super::par::nested(|| {
+        patronusphoto_vector::render_shape_with(shape, format, clip, &|fill, bounds| pattern_paint(&doc.patterns, space, fill, bounds, canvas))
+    })
 }
 
 /// [`CompiledShape::with_frames`] for a shape in `doc` (gradients laid out in the document's

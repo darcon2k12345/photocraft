@@ -106,8 +106,8 @@ mod nightly_about_tests {
 
     #[test]
     fn stable_about_preserves_its_name_version_and_support_link() {
-        let info = about_info_for(LaunchIdentity::Stable, "0.24.6 (dev build)".into(), None);
-        let expected = AboutInfo::new("Patronus Photo", "", "0.24.6 (dev build)".to_owned());
+        let info = about_info_for(LaunchIdentity::Stable, "0.26.0 (dev build)".into(), None);
+        let expected = AboutInfo::new("Patronus Photo", "", "0.26.0 (dev build)".to_owned());
         assert_eq!(info.app_name, expected.app_name);
         assert_eq!(info.version, expected.version);
         let blurb = info.blurb.as_str().to_ascii_lowercase();
@@ -121,7 +121,7 @@ mod nightly_about_tests {
     #[test]
     fn nightly_about_names_its_channel_and_keeps_support_link() {
         let commit = "0123456789abcdef0123456789abcdef01234567";
-        let version = "0.24.6-nightly.20261121.17.1.g0123456789ab";
+        let version = "0.26.0-nightly.20261121.17.1.g0123456789ab";
         let info = about_info_for(LaunchIdentity::NightlyV1, version.into(), Some(commit));
         let expected = AboutInfo::new("Patronus Photo Nightly", "", nightly_about_version(version, Some(commit)));
         assert_eq!(info.app_name, expected.app_name);
@@ -133,7 +133,7 @@ mod nightly_about_tests {
     #[test]
     fn nightly_about_retains_the_full_tag_and_commit_without_inventing_missing_provenance() {
         let commit = "0123456789abcdef0123456789abcdef01234567";
-        let version = "0.24.6-nightly.20261121.17.1.g0123456789ab";
+        let version = "0.26.0-nightly.20261121.17.1.g0123456789ab";
         assert_eq!(nightly_about_version(version, Some(commit)), format!("{version}\nCommit: {commit}"));
         assert_eq!(nightly_about_version(version, None), format!("{version}\nCommit: unavailable"));
         assert_eq!(nightly_about_version(version, Some("")), format!("{version}\nCommit: unavailable"));
