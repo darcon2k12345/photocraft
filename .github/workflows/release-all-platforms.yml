@@ -114,8 +114,8 @@ jobs:
   macos:
     if: ${{ inputs.from_run_id == '' && (inputs.platforms == 'all' || inputs.platforms == 'macos' || inputs.platforms == 'macos-aarch64' || inputs.platforms == 'macos-x86_64') }}
     name: macOS ${{ matrix.arch }}
-    timeout-minutes: 240
-    runs-on: ${{ inputs.macos_runner || 'macos-15-intel' }}
+    timeout-minutes: 340
+    runs-on: ${{ inputs.macos_runner || 'macos-26-intel' }}
     strategy:
       fail-fast: false
       max-parallel: 1
