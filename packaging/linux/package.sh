@@ -49,7 +49,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export PATRONUSPHOTO_MAINTAINER="${PATRONUSPHOTO_MAINTAINER:-Patronus Photo maintainers <patronusphoto@storyteller.ai>}"
+export PATRONUSPHOTO_MAINTAINER="${PATRONUSPHOTO_MAINTAINER:-Patronus <support@patronusuk.com>}"
 IS_NIGHTLY=0
 if [[ "${PATRONUSPHOTO_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -348,7 +348,7 @@ if has appimage; then
   # file and fetch only the blocks that changed in a newer release, through the .zsync published
   # next to each AppImage on GitHub Releases. `latest` is the newest published release that is
   # not a pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/photocraft}"
+  REPO="${GITHUB_REPOSITORY:-darcon2k12345/photocraft}"
   if [[ "$IS_NIGHTLY" = 0 ]]; then
     UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|patronusphoto-*-linux-$ARCH.AppImage.zsync"
   else

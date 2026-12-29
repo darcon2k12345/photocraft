@@ -14,7 +14,7 @@ section: graphics
 priority: optional
 maintainer: ${PATRONUSPHOTO_MAINTAINER}
 vendor: Patronus
-homepage: https://github.com/darcon2k12345/photocraft
+homepage: https://patronusuk.com
 license: MIT OR Apache-2.0
 description: |-
   Native image editor with familiar, professional tools.

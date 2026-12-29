@@ -193,7 +193,7 @@ hdiutil_retry create create -srcfolder "$STAGE" -volname "Patronus Photo" -fs HF
 sign "$DMG"
 codesign --verify --strict --verbose=2 "$DMG"
 # Before notarizing: the app in the image must still pass --strict, so this can't regress unseen.
-check_dmg_app "$DMG" Patronus Photo.app
+check_dmg_app "$DMG" "Patronus Photo.app"
 if [[ "$NOTARIZE" = 1 ]]; then
   notarize "$DMG"
   staple "$DMG"
