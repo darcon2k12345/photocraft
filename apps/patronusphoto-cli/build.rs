@@ -36,7 +36,7 @@ fn main() -> std::io::Result<()> {
     res.set_icon("../../assets/app-icon/patronusphoto.ico")
         .set("ProductName", "Patronus Photo")
         .set("FileDescription", "Patronus Photo command-line interface")
-        .set("CompanyName", "Patronus")
+        .set("CompanyName", "Learning Machines LLC")
         .set("LegalCopyright", "Copyright (c) the Patronus Photo authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "patronusphoto-cli.exe")
         .set("InternalName", "patronusphoto-cli");

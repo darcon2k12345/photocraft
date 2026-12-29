@@ -72,7 +72,7 @@ fn the_entry_asks_first_and_cancel_changes_nothing() {
 #[test]
 fn ok_with_remove_deletes_the_converted_tool_presets_and_the_box_is_kept() {
     let mut app = app_with(Services::default(), MIXED);
-    app.ui.presets_ui.selected.insert(TOOL_PRESETS.id.into(), "Mine pencil".into());
+    crate::panels::preset_panels::tool_presets::remember_selection(&mut app, "Mine pencil");
     let brushes = brush_presets(&app);
     let id = pick(&mut app);
     tick_remove(&mut app, id, true);
@@ -131,5 +131,5 @@ fn the_link_opens_the_tutorials() {
     h.run_steps(3);
     h.get_by_role_and_label(Role::Link, "Patronus Photo tutorials").click();
     h.run_steps(3);
-    assert_eq!(opened.lock().unwrap().as_slice(), [crate::links::SUPPORT.to_owned()], "one click, one support link");
+    assert_eq!(opened.lock().unwrap().as_slice(), [crate::links::SUPPORT.to_owned()], "one click, one page");
 }

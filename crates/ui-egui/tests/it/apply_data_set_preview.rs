@@ -48,6 +48,7 @@ fn app() -> (Box<PatronusPhotoApp>, Layers) {
 }
 
 fn app_with(services: patronusphoto_ui_egui::Services) -> (Box<PatronusPhotoApp>, Layers) {
+    crate::longer_scratch_wait();
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), services);
     app.run("file.new", json!({"width": 64, "height": 48, "background": "white"})).unwrap();
     let (photo, badge, title) = app

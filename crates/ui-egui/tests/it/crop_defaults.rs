@@ -14,6 +14,7 @@ type Harness = egui_kittest::Harness<'static, Box<PatronusPhotoApp>>;
 fn harness() -> Harness {
     let mut h = Harness::builder().with_size(egui::vec2(1100.0, 760.0)).with_max_steps(64).build_eframe(|cc| {
         PatronusPhotoApp::setup_context(&cc.egui_ctx, Default::default());
+        crate::longer_scratch_wait();
         let mut app = PatronusPhotoApp::with_context(cc.egui_ctx.clone(), patronusphoto_engine::Session::new(), Default::default());
         app.session.prefs.edit(|p| p.interface.language = "en".into());
         app.run("file.new", json!({"width": 64, "height": 48})).unwrap();

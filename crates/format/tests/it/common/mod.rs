@@ -205,12 +205,14 @@ pub fn rich_doc(mode: ColorMode, depth: SampleType) -> Document {
                 density: 0.75,
                 feather: 0.0,
             }),
+            filter_mask_deleted: false,
             warp: Some(patronusphoto_geom::warp::Warp::custom(
                 patronusphoto_geom::warp::BezierMesh::identity([0.0, 0.0, 48.0, 24.0], 2, 1),
                 [0.0, 0.0, 48.0, 24.0],
             )),
             stack_mode: Some(patronusphoto_doc::StackMode::Median),
             interpolation: Some(patronusphoto_geom::Interpolation::Nearest),
+            drawn_interpolation: Some(patronusphoto_geom::Interpolation::Bilinear),
             // Distort / Perspective placement, so the round trip covers it.
             perspective: Some([1.0, 0.1, 2.0, 0.05, 1.0, 3.0, 0.001, 0.0005, 1.0]),
         }),
@@ -229,9 +231,11 @@ pub fn rich_doc(mode: ColorMode, depth: SampleType) -> Document {
             psd_raw: Some(blob(12, 8)),
             filters_enabled: true,
             filter_mask: None,
+            filter_mask_deleted: false,
             warp: None,
             stack_mode: None,
             interpolation: Default::default(),
+            drawn_interpolation: None,
             perspective: None,
         }),
     );
@@ -247,6 +251,7 @@ pub fn rich_doc(mode: ColorMode, depth: SampleType) -> Document {
     d.channels.push(AlphaChannel { spot: Some((Color::rgb(1.0, 0.0, 0.5), 0.7)), ..AlphaChannel::new("Spot", ch.clone()) });
     d.quick_mask = Some(AlphaChannel::new("Quick Mask", ch));
     d.quick_mask_unselected = true;
+    d.layout_comp = Some(3);
     d.mask_overlay = Some(patronusphoto_doc::MaskOverlay { color: Color::rgb(0.25, 0.5, 1.0), opacity: 0.75 });
     let mut pat = Surface::new(PixelFormat::new(patronusphoto_color::ColorMode::Rgb, patronusphoto_color::SampleType::U16, true));
     scribble(&mut pat, 21, false);

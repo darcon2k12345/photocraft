@@ -19,7 +19,7 @@ const DOCUMENT_INDEX_PREFIX: &str = "patronusphoto://document/";
 const DOCUMENT_TEMPLATE: &str = "patronusphoto://document/{index}";
 const COMMANDS: &str = "patronusphoto://commands";
 pub const INSTRUCTIONS: &str = "Patronus Photo image editor. Start with doc_new/doc_open. Discover command ids with command_list {\"compact\":true}, then pass the exact id to command_list for parameters and the disabled reason. Edit with command_run or command_batch. \
-    Inspect the actual history with doc_inspect before undoing edits or recovering from a failed batch. Use command_run with edit.undo once per undoable history entry added, not once per command. Undo does not roll back files written to disk. \
+    Inspect the actual history with doc_inspect before undoing edits or recovering from a failed batch. Use command_run with edit.undo once per undoable history entry added, not once per command. In the desktop app an open transform, crop or dropped-patch box takes edit.undo for its own step and leaves the history unchanged: when the history did not change, use history.undo (and history.redo) to step the document, but that discards the box's uncommitted change and history.redo does not bring it back, so commit or deliberately cancel the box first. Undo does not roll back files written to disk. \
     Inspect with doc_inspect and render_preview; doc_save writes native .pcraft or exports by extension. File paths are relative to the read/write roots granted at launch; agent_folders tells where they are. \
     ui_* tools and control_call, where listed, need the open app (bridge mode). Read patronusphoto://document and patronusphoto://commands for live JSON state.";
 

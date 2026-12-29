@@ -70,9 +70,16 @@ fn help_prints_usage_and_exits_0() {
         let Run { status, stdout, stderr } = run_patronusphoto(&[flag]);
         assert_eq!(status.code(), Some(0), "{flag} must exit 0, stderr: {stderr}");
         assert!(stdout.contains("Usage: patronusphoto"), "{flag} stdout: {stdout}");
-        for option in
-            ["--safe-gpu", "--new-instance", "--control <PORT>", "--version", "`--`", "PATRONUSPHOTO_AUTOMATION_READ_ROOT", "PATRONUSPHOTO_NEW_INSTANCE"]
-        {
+        for option in [
+            "--safe-gpu",
+            "--reset-preferences",
+            "--new-instance",
+            "--control <PORT>",
+            "--version",
+            "`--`",
+            "PATRONUSPHOTO_AUTOMATION_READ_ROOT",
+            "PATRONUSPHOTO_NEW_INSTANCE",
+        ] {
             assert!(stdout.contains(option), "{flag} usage must list {option}: {stdout}");
         }
         assert!(!stderr.contains("Couldn't open"), "{flag} was taken as a file: {stderr}");

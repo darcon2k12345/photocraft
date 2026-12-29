@@ -2,7 +2,7 @@
 
 use craft_pdf::write_raster::{ContentFillRule, ContentPath, ContentStroke, DeviceColor, PathElement};
 use patronusphoto_color::ColorMode;
-use patronusphoto_doc::{Fill, FillRule, LineCap, LineJoin, PathOp, ShapeLayer, StrokeAlign};
+use patronusphoto_doc::{Fill, FillRule, LineCap, LineJoin, ShapeLayer, StrokeAlign};
 
 /// Convert a directly representable Patronus Photo shape to neutral vector geometry.
 pub(super) fn shape_content(layer: &ShapeLayer, mode: ColorMode) -> Option<ContentPath> {
@@ -66,7 +66,8 @@ pub(super) fn shape_content(layer: &ShapeLayer, mode: ColorMode) -> Option<Conte
         });
     }
     let subpath = layer.path.subpaths.first()?;
-    if !subpath.closed || subpath.knots.len() < 2 || subpath.op != PathOp::Combine {
+    // A lone subpath is applied as combine whatever operation it stores.
+    if !subpath.closed || subpath.knots.len() < 2 {
         return None;
     }
     let first = subpath.knots.first()?;

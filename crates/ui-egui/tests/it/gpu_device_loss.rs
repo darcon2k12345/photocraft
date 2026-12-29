@@ -28,6 +28,7 @@ fn doc() -> Document {
 
 #[test]
 fn started_hook_runs_once_after_the_first_frames() {
+    crate::longer_scratch_wait();
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), patronusphoto_ui_egui::Services::default());
     let runs = std::rc::Rc::new(std::cell::Cell::new(0));
     let r = runs.clone();
@@ -47,6 +48,7 @@ fn started_hook_runs_once_after_the_first_frames() {
 
 #[test]
 fn system_info_lists_the_graphics_state() {
+    crate::longer_scratch_wait();
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), patronusphoto_ui_egui::Services::default());
     app.perf.gpu_info.adapter = "Test GPU".into();
     app.perf.gpu_info.backend = "dx12".into();
@@ -145,6 +147,8 @@ mod gpu_tests {
         let Some(rs) = render_state() else { return };
         #[cfg(not(target_arch = "wasm32"))]
         patronusphoto_raster::spill::use_test_volume_space();
+        #[cfg(not(target_arch = "wasm32"))]
+        patronusphoto_raster::spill::use_test_setup_wait(true);
         let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), patronusphoto_ui_egui::Services::default());
         app.set_wgpu(rs);
         app.run("file.new", json!({"width": 320, "height": 240})).unwrap();
@@ -254,6 +258,7 @@ mod gpu_tests {
                     })),
                     ..Default::default()
                 };
+                crate::longer_scratch_wait();
                 let mut app = PatronusPhotoApp::with_context(cc.egui_ctx.clone(), patronusphoto_engine::Session::new(), services);
                 if let Some(rs) = cc.wgpu_render_state.as_ref() {
                     *window.lock().unwrap() = Some(rs.clone());
@@ -328,6 +333,7 @@ mod gpu_tests {
                     })),
                     ..Default::default()
                 };
+                crate::longer_scratch_wait();
                 let mut app = PatronusPhotoApp::with_context(cc.egui_ctx.clone(), patronusphoto_engine::Session::new(), services);
                 if let Some(rs) = cc.wgpu_render_state.as_ref() {
                     app.set_wgpu(rs.clone());

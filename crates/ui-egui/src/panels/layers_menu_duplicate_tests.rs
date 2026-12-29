@@ -13,6 +13,7 @@ use crate::new_layer_ui::testing::{fields, top};
 
 fn doc_app() -> Box<PatronusPhotoApp> {
     let mut app = PatronusPhotoApp::new(patronusphoto_engine::Session::new(), crate::Services::default());
+    crate::layers_panel_nodes::full_layer_menus(&mut app);
     app.run("file.new", json!({"width": 32, "height": 24})).unwrap();
     app.run("layer.new.layer", json!({"name": "Ink"})).unwrap();
     app

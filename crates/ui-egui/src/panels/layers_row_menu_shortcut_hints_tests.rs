@@ -22,6 +22,7 @@ fn active(app: &PatronusPhotoApp) -> LayerId {
 /// A document with a white Background, the pixel layer "Base" and the pixel layer "Top" above it, "Top" active.
 fn setup() -> (Box<PatronusPhotoApp>, LayerId, LayerId) {
     let mut app = PatronusPhotoApp::new(Session::new(), crate::Services::default());
+    crate::layers_panel_nodes::full_layer_menus(&mut app);
     app.run("file.new", json!({"width": 40, "height": 30, "background": "white"})).unwrap();
     app.run("layer.new.layer", json!({"name": "Base"})).unwrap();
     let base = active(&app);

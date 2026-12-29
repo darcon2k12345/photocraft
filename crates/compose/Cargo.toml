@@ -16,6 +16,8 @@ patronusphoto-doc = { workspace = true }
 patronusphoto-algo = { workspace = true }
 patronusphoto-vector = { workspace = true }
 craft-cms = { workspace = true }
+# The Light adjustment's tone (#6543).
+craft-develop = { workspace = true }
 flate2 = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
