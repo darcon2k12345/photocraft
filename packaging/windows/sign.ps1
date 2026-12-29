@@ -93,7 +93,7 @@ if (-not $haveCert -and -not $haveAzure) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'Patronus Photo', '/du', 'https://github.com/storytold/photocraft')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'Patronus Photo', '/du', 'https://patronusuk.com')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "patronusphoto-sign-$PID"
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 

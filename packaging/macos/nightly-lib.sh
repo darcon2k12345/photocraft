@@ -91,7 +91,7 @@ mac_nightly_check_bundle() {
   entries="$(ls -A "$payload")"
   [[ "$entries" == "$MAC_NIGHTLY_APP" && -d "$app" && ! -L "$app" ]] || mac_nightly_die "the archive must hold exactly $MAC_NIGHTLY_APP"
   [[ -z "$(find "$payload" ! -type f ! -type d -print -quit)" ]] || mac_nightly_die 'the bundle contains links or special files'
-  [[ "$(ls -A "$app/Contents/MacOS")" == Patronus Photo ]] || mac_nightly_die 'Contents/MacOS must hold only the Patronus Photo GUI (no CLI)'
+  [[ "$(ls -A "$app/Contents/MacOS")" == "Patronus Photo" ]] || mac_nightly_die 'Contents/MacOS must hold only the Patronus Photo GUI (no CLI)'
   [[ -f "$app/Contents/MacOS/Patronus Photo" && -x "$app/Contents/MacOS/Patronus Photo" ]] || mac_nightly_die 'missing executable GUI'
   [[ "$(lipo -archs "$app/Contents/MacOS/Patronus Photo")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
   plist="$app/Contents/Info.plist"
@@ -99,7 +99,7 @@ mac_nightly_check_bundle() {
     value="$(plutil -extract "$key" raw -o - "$plist")" || mac_nightly_die "Info.plist has no $key"
     case "$key" in
       CFBundleIdentifier) [[ "$value" == "$MAC_NIGHTLY_ID" ]] ;;
-      CFBundleExecutable) [[ "$value" == Patronus Photo ]] ;;
+      CFBundleExecutable) [[ "$value" == "Patronus Photo" ]] ;;
       PatronusPhotoVersion) [[ "$value" == "$version" ]] ;;
     esac || mac_nightly_die "Info.plist $key is not the prepared Nightly identity"
   done

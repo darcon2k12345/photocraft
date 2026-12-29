@@ -159,7 +159,7 @@ fi
 echo "==> $(basename "$DMG")"
 codesign --verify --strict --verbose=2 "$DMG"
 # Integrity of the app as users install it (#3034); like the signature, this holds even ad hoc.
-check_dmg_app "$DMG" Patronus Photo.app
+check_dmg_app "$DMG" "Patronus Photo.app"
 if [[ "$STRICT" = 1 ]]; then
   # A valid, notarized signature from any other developer must not pass: the DMG's signer is ours.
   dmg_details="$(codesign -d --verbose=2 "$DMG" 2>&1)"
